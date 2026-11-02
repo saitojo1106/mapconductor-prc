@@ -5,6 +5,10 @@ activityCompose = "1.13.0"
 composeBom = "2026.09.00"
 mapconductorBom = "1.3.1"
 maplibreSdk = "13.4.1"
+junit = "4.13.2"
+androidxJunit = "1.3.0"
+androidxTestRunner = "1.7.0"
+uiautomator = "2.4.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
@@ -13,6 +17,10 @@ androidx-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxJunit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 mapconductor-bom = { group = "com.mapconductor", name = "mapconductor-bom", version.ref = "mapconductorBom" }
 mapconductor-core = { group = "com.mapconductor", name = "core" }
 mapconductor-maplibre = { group = "com.mapconductor", name = "for-maplibre" }
