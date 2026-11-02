@@ -2,16 +2,17 @@ package com.example.mapconductorprc
 
 import android.os.SystemClock
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
 private const val BUBBLE_TEXT = "Hello, MapConductor"
 private const val MAP_READY_TIMEOUT_MS = 30_000L
@@ -23,12 +24,23 @@ private const val MARKER_ICON_OFFSET_DP = 12
 
 // 地図ライブラリがメインスレッドで処理を回し続けるため、Espresso / Compose テストの
 // アイドル待ちが終わらない。操作も検証も UiAutomator で行う
-@RunWith(AndroidJUnit4::class)
-class HelloMapScreenTest {
+@RunWith(Parameterized::class)
+class HelloMapScreenTest(private val provider: MapProvider) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun providers(): List<MapProvider> = MapProvider.entries
+    }
+
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     private val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+
+    @Before
+    fun setUp() {
+        device.showMapWith(provider)
+    }
 
     @Test
     fun tappingMarkerShowsInfoBubble() {
@@ -55,7 +67,7 @@ class HelloMapScreenTest {
             tapMarker()
             if (device.wait(Until.hasObject(By.text(BUBBLE_TEXT)), RETRY_INTERVAL_MS)) return
         }
-        throw AssertionError("マーカーをタップしても「$BUBBLE_TEXT」が表示されませんでした")
+        throw AssertionError("$provider でマーカーをタップしても「$BUBBLE_TEXT」が表示されませんでした")
     }
 
     // MainActivity は edge-to-edge で地図が全画面なので、カメラ中心（＝マーカー）は画面中央にある

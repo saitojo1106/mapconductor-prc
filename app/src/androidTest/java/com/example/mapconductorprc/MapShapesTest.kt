@@ -4,13 +4,15 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.SystemClock
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import com.mapconductor.core.features.GeoPoint
 import org.junit.Assert.fail
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 import kotlin.math.PI
 import kotlin.math.ln
 import kotlin.math.pow
@@ -48,13 +50,24 @@ private val POLYGON_SAMPLES = listOf(
 
 // 図形は MapLibre の描画レイヤーに直接描かれ、アクセシビリティツリーには現れない。
 // 画面のスクショを撮り、図形の内側に来るはずの点の色で描画を確かめる
-@RunWith(AndroidJUnit4::class)
-class MapShapesTest {
+@RunWith(Parameterized::class)
+class MapShapesTest(private val provider: MapProvider) {
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "{0}")
+        fun providers(): List<MapProvider> = MapProvider.entries
+    }
+
     @get:Rule
     val activityRule = ActivityScenarioRule(MainActivity::class.java)
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val density = instrumentation.targetContext.resources.displayMetrics.density
+
+    @Before
+    fun setUp() {
+        UiDevice.getInstance(instrumentation).showMapWith(provider)
+    }
 
     @Test
     fun circleIsDrawnAroundTokyoStation() {
@@ -82,7 +95,7 @@ class MapShapesTest {
             if (ratio >= REQUIRED_MATCH_RATIO) return
             SystemClock.sleep(POLL_INTERVAL_MS)
         }
-        fail("$name が描画されていません（色の一致率 ${(ratio * 100).roundToInt()}%）")
+        fail("$provider で $name が描画されていません（色の一致率 ${(ratio * 100).roundToInt()}%）")
     }
 
     // 地名ラベルや道路が重なる画素もあるので、各点の周囲の画素の多数決で判定する
