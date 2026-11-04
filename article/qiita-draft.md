@@ -1,7 +1,6 @@
 <!--
 タイトル: 【Android】MapConductor で地図 SDK を 1 つの Compose コードで扱ってみた
 タグ: Android, Kotlin, JetpackCompose, MapLibre, MapConductor
-TODO: 画像は Qiita にアップロードして URL を差し替える
 -->
 
 # はじめに
@@ -16,7 +15,7 @@ Android で地図を扱うとき、Google Maps、MapLibre、Mapbox などの SDK
 4. プロバイダを切り替える（地図に載せるコードはそのまま）
 
 <!-- TODO: 余裕があれば、切り替えの様子を撮った GIF に差し替える -->
-![完成イメージ（左: MapLibre、右: Open Mobile Maps に切り替えた後）](../screenshots/step4-camera-handoff.png)
+![完成イメージ（左: MapLibre、右: Open Mobile Maps に切り替えた後）](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step4-camera-handoff.png)
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 
@@ -126,11 +125,11 @@ class MainActivity : ComponentActivity() {
 
 実行すると、東京駅を中心に、日本語ラベルの地図が表示されます。
 
-![Step1: 東京駅周辺の地図](../screenshots/step1-hello-map.png)
+![Step1: 東京駅周辺の地図](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step1-hello-map.png)
 
 `MapLibreDesign.OsmBrightJa` は、OpenStreetMap Japan のタイルサーバー（`tile.openstreetmap.jp`）にある `osm-bright-ja` スタイルを使います。左下の ⓘ をタップすると帰属表示が出ます。
 
-![Step1: 帰属表示](../screenshots/step1-attribution.png)
+![Step1: 帰属表示](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step1-attribution.png)
 
 :::note info
 このタイルは手軽に試すのには便利ですが、本番のアプリで使う前に配信元の利用条件を確認してください。スクショを記事などに載せるときは、「© OpenStreetMap contributors」の表記を残しましょう。
@@ -185,7 +184,7 @@ AGP 9 からは Kotlin が AGP に組み込まれたため、`app` モジュー�
 - `MarkerState` の `onClick` には、タップされたマーカーの State が渡ってきます。それを覚えておき、`InfoBubble(marker = ...)` に渡すと、そのマーカーの上に吹き出しが出ます。
 - 吹き出しの中身は普通の Composable なので、`Text` 以外も自由に置けます。
 
-![Step2: マーカーをタップすると吹き出しが出る](../screenshots/step2-info-bubble.png)
+![Step2: マーカーをタップすると吹き出しが出る](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step2-info-bubble.png)
 
 # Step3: Circle / Polyline / Polygon を描く
 
@@ -281,7 +280,7 @@ import com.mapconductor.maplibre.rememberMapLibreMapViewState
 
 </details>
 
-![Step3: 円・線・多角形](../screenshots/step3-shapes.png)
+![Step3: 円・線・多角形](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step3-shapes.png)
 
 書いてみて分かった点です。
 
@@ -427,12 +426,12 @@ import com.mapconductor.openmobilemaps.rememberOpenMobileMapsMapViewState
 
 実機（Pixel 8a）で切り替えた画面です。左が MapLibre、右が Open Mobile Maps で、円・線・多角形・マーカーが同じ位置に描かれています。Step3 で触れた「Google Maps 基準のズーム」のおかげで、縮尺もそろっています。
 
-![Step4: MapLibre](../screenshots/step4-maplibre.png)
-![Step4: Open Mobile Maps](../screenshots/step4-openmobilemaps.png)
+![Step4: MapLibre](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step4-maplibre.png)
+![Step4: Open Mobile Maps](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step4-openmobilemaps.png)
 
 地図を動かしてから切り替えても、同じ範囲が表示されます（左: MapLibre で地図を動かした直後、右: Open Mobile Maps に切り替えた直後）。スクショから図形の中心位置を計算して比べると、切り替え前後のずれは数ピクセルでした。
 
-![Step4: カメラ位置の引き継ぎ](../screenshots/step4-camera-handoff.png)
+![Step4: カメラ位置の引き継ぎ](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step4-camera-handoff.png)
 
 ## ハマりどころ: Open Mobile Maps は OpenGL ES 3.2 が必須
 
