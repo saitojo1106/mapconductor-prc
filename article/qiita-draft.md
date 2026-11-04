@@ -2,7 +2,6 @@
 タイトル: 【Android】MapConductor で地図 SDK を 1 つの Compose コードで扱ってみた
 タグ: Android, Kotlin, JetpackCompose, MapLibre, MapConductor
 TODO: 画像は Qiita にアップロードして URL を差し替える
-TODO: 完成コードのリポジトリを公開したらリンクを差し替える
 -->
 
 # はじめに
@@ -19,7 +18,7 @@ Android で地図を扱うとき、Google Maps、MapLibre、Mapbox などの SDK
 <!-- TODO: 余裕があれば、切り替えの様子を撮った GIF に差し替える -->
 ![完成イメージ（左: MapLibre、右: Open Mobile Maps に切り替えた後）](../screenshots/step4-camera-handoff.png)
 
-完成コード: <!-- TODO: https://github.com/<アカウント>/mapconductor-prc -->
+完成コード: https://github.com/saitojo1106/mapconductor-prc
 
 リポジトリは Step ごとにコミットを分けているので、途中の状態も確認できます。
 
