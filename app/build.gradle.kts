@@ -48,7 +48,11 @@ dependencies {
     implementation(libs.maplibre.android.sdk)
     implementation(platform(libs.mapconductor.bom))
     implementation(libs.mapconductor.core)
+    implementation(libs.mapconductor.compose)
     implementation(libs.mapconductor.maplibre)
+
+    implementation(libs.openmobilemaps.mapscore)
+    implementation(libs.mapconductor.openmobilemaps)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
