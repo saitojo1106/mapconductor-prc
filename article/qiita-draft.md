@@ -7,7 +7,7 @@
 
 Android で地図を扱うとき、Google Maps、MapLibre、Mapbox などの SDK はそれぞれ API が違います。あとからプロバイダを替えたくなると、地図まわりのコードをほぼ書き直すことになります。
 
-[MapConductor](https://github.com/MapConductor) は、こうした地図 SDK を **同じ Jetpack Compose の書き方** で扱えるようにするライブラリです。この記事では、APIキーなしで使える MapLibre から始めて、次の順に試していきます。
+[MapConductor](https://github.com/MapConductor) はこうした地図 SDK を **同じ Jetpack Compose の書き方** で扱えるようにするライブラリです。この記事では APIキーなしで使える MapLibre から始めて、次の順に試していきます。
 
 1. 地図を表示する
 2. マーカーをタップして吹き出しを出す
@@ -42,7 +42,7 @@ Android で地図を扱うとき、Google Maps、MapLibre、Mapbox などの SDK
 | UiAutomator（テスト） | 2.4.0 |
 | 確認した端末 | エミュレータ（Pixel 8 / Android 17 / API 37、M4 Mac）、実機（Pixel 8a / Android 16） |
 
-# Step1: 地図を表示する（MapLibre・APIキー不要）
+# Step1: MapLibre で地図を表示する
 
 Android Studio の「Empty Activity」（Compose）でプロジェクトを作り、依存関係を追加します。
 
@@ -68,7 +68,7 @@ dependencies {
 ```
 
 :::note warn
-**バージョンカタログの名前に `for` を入れるとビルドが壊れます**
+**バージョンカタログの名前に `for` を入れるとビルドが失敗します**
 
 モジュール名に合わせてエイリアスを `mapconductor-for-maplibre` にすると、アクセサが `libs.mapconductor.for.maplibre` になります。`for` は Kotlin の予約語なので、`Expecting '(' to open a loop range` というエラーでビルドが失敗します。この記事では `mapconductor-maplibre` にしています。
 :::
@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
 
 ![Step1: 東京駅周辺の地図](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step1-hello-map.png)
 
-`MapLibreDesign.OsmBrightJa` は、OpenStreetMap Japan のタイルサーバー（`tile.openstreetmap.jp`）にある `osm-bright-ja` スタイルを使います。左下の ⓘ をタップすると帰属表示が出ます。
+`MapLibreDesign.OsmBrightJa` は OpenStreetMap Japan のタイルサーバー（`tile.openstreetmap.jp`）にある `osm-bright-ja` スタイルを使います。左下の ⓘ をタップすると帰属表示が出ます。
 
 ![Step1: 帰属表示](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step1-attribution.png)
 
@@ -284,13 +284,13 @@ import com.mapconductor.maplibre.rememberMapLibreMapViewState
 
 書いてみて分かった点です。
 
-- **円の半径はメートルで指定します。** ズームを変えても、地図上の実際の距離どおりの大きさで描かれます。
-- **多角形は、始点を最後にもう一度書かなくて大丈夫です。** ライブラリ側で自動的に閉じてくれます。
-- **ズーム値は Google Maps 基準にそろえられています。** MapConductor のズームは 256px タイルを基準にした値で、MapLibre には内部で「指定値 − 1」に変換して渡しています。そのため、プロバイダを替えても同じズーム値で同じ縮尺になります。
+- 円の半径はメートルで指定します。ズームを変えても、地図上の実際の距離どおりの大きさで描かれます。
+- 多角形は始点を最後にもう一度書かなくて大丈夫です。ライブラリ側で自動的に閉じてくれます。
+- ズーム値は Google Maps 基準にそろえられています。MapConductor のズームは 256px タイルを基準にした値で、MapLibre には内部で「指定値 − 1」に変換して渡しています。そのため、プロバイダを替えても同じズーム値で同じ縮尺になります。
 
-# Step4: プロバイダを切り替える（Open Mobile Maps）
+# Step4: プロバイダを Open Mobile Maps に切り替える
 
-ここまでのコードを、別のプロバイダでも動かしてみます。MapConductor の Android 版は 8 つのプロバイダに対応していて、そのうち [Open Mobile Maps](https://github.com/openmobilemaps/maps-core) は MapLibre と同じく APIキーなしで使えます。画面上のボタンで、MapLibre と Open Mobile Maps を実行時に切り替えられるようにします。
+ここまでのコードを別のプロバイダでも動かしてみます。MapConductor の Android 版は 8 つのプロバイダに対応していて、そのうち [Open Mobile Maps](https://github.com/openmobilemaps/maps-core) は MapLibre と同じく APIキーなしで使えます。画面上のボタンで、MapLibre と Open Mobile Maps を実行時に切り替えられるようにします。
 
 依存関係を追加します。[公式のセットアップ手順](https://mapconductor.com/ja/setup/android/openmobilemaps/)に合わせて、`compose` モジュールも明示しました（Step3 までは `for-maplibre` 経由で入っていました）。
 
@@ -433,12 +433,11 @@ import com.mapconductor.openmobilemaps.rememberOpenMobileMapsMapViewState
 
 ![Step4: カメラ位置の引き継ぎ](https://raw.githubusercontent.com/saitojo1106/mapconductor-prc/main/screenshots/step4-camera-handoff.png)
 
-## ハマりどころ: Open Mobile Maps は OpenGL ES 3.2 が必須
+## ハマりどころ: Open Mobile Maps の OpenGL ES 3.2 要件
 
 最初は Mac のエミュレータで試したのですが、Open Mobile Maps に切り替えると **地図も図形も真っ白** になりました。
 
-- Logcat には `unsupported shader version` というエラーが大量に出ます。
-- 一方、マーカーのタップと吹き出しは普通に動きます。当たり判定と吹き出しは、地図の描画とは別に動いているためです。「タップできるのに何も見えない」状態になるので、原因に気づきにくいです。
+Logcat には `unsupported shader version` というエラーが大量に出ます。一方、マーカーのタップと吹き出しは普通に動きます。当たり判定と吹き出しは、地図の描画とは別に動いているためです。「タップできるのに何も見えない」状態になるので、原因に気づきにくいです。
 
 原因は、Open Mobile Maps の描画エンジンが **OpenGL ES 3.2** を必須にしていることでした。シェーダーが `#version 320 es` で書かれていて、本家の README にも「Android 8.0+, OpenGl ES 3.2」と書かれています。MapConductor のセットアップページには、この要件は書かれていません（2026年11月時点）。「地図が真っ白」のトラブルシューティングも、ネットワーク側の原因だけを挙げています。
 
@@ -450,7 +449,7 @@ Mac（M4）のエミュレータで、GPU の設定を変えて OpenGL ES のバ
 | `-gpu host` | 3.0 |
 | `-gpu host -feature GuestAngle` | 3.1 |
 
-どの設定でも 3.2 にはなりません。Mac の GPU（Metal）には、ES 3.2 が求める機能（ジオメトリシェーダーなど）の一部がないため、エミュレータの描画層（ANGLE）が「3.1 まで」と名乗るからです。Open Mobile Maps の版を下げても解決しません。2.0.0 からずっと `#version 320 es` を使っていて、MapConductor 1.3.1 も 4.0.0 を前提にしているためです。
+どの設定でも 3.2 にはなりません。Mac の GPU（Metal）には ES 3.2 が求める機能（ジオメトリシェーダーなど）の一部がないため、エミュレータの描画層（ANGLE）が「3.1 まで」と名乗るからです。Open Mobile Maps のバージョンを下げても解決しません。2.0.0 からずっと `#version 320 es` を使っていて、MapConductor 1.3.1 も 4.0.0 を前提にしているためです。
 
 :::note warn
 **どうしてもエミュレータで動かしたい場合**
@@ -480,16 +479,16 @@ adb shell setprop debug.angle.feature_overrides_disabled 'supportsBlend*'
 実機はケーブルがなくても、Android 11 以降なら「ワイヤレスデバッグ」でつなげます。ただし、カフェなどのフリー Wi-Fi では端末どうしの通信が遮断されていることが多く、つながりません。自宅などのネットワークで試しましょう。
 :::
 
-# 動作確認: 地図の UI テストをどう書くか
+# 動作確認: 地図の UI テストの書き方
 
-Step2 からは、先に UI テストを書いて失敗を確認してから実装しました。地図 SDK のテストには、普通の Android アプリと違う難しさがありました。
+Step2 からは、先に UI テストを書いて失敗を確認してから実装しました。地図 SDK のテストには普通の Android アプリと違う難しさがありました。
 
-## Compose のテストや Espresso は使えない
+## Compose のテストと Espresso の問題
 
 最初は Compose の UI テストで書きましたが、2つの問題で動きませんでした。
 
-1. **Android 17 で Espresso が落ちる**: Compose のテストが間接的に使う Espresso 3.5.0 が、Android 17 で削除された `InputManager.getInstance` を呼んで失敗します。Espresso を 3.7.0 に上げると直ります。
-2. **`AppNotIdleException` で失敗する**: 地図ライブラリがメインスレッドで処理を回し続けるため、Espresso が待つ「メインスレッドが暇になる瞬間」が来ません。
+1. Compose のテストが間接的に使う Espresso 3.5.0 が、Android 17 で削除された `InputManager.getInstance` を呼んで失敗します。Espresso を 3.7.0 に上げると直ります。
+2. 地図ライブラリがメインスレッドで処理を回し続けるため、Espresso が待つ「メインスレッドが暇になる瞬間」が来ず、`AppNotIdleException` で失敗します。
 
 2つ目はテストの書き方では避けられないので、操作も検証も **UiAutomator** で行うことにしました。
 
@@ -513,7 +512,7 @@ class HelloMapScreenTest {
 ```
 
 - 吹き出しの中身は Compose の `Text` なので、UiAutomator の `By.text()` で見つけられます。
-- **マーカーの当たり判定はアイコンの矩形で行われます。** デフォルトのアイコンは下端の中央が座標に合うので、座標ちょうどではなく、少し上（今回は 12dp 上）をタップしないと当たりません。
+- **マーカーの当たり判定はアイコンの矩形で行われます。** デフォルトのアイコンは下端の中央が座標に合うので、座標ちょうどではなく少し上（今回は 12dp 上）をタップしないと当たりません。
 - 地図のスタイルを読み込み終わるまではマーカーが出ないので、吹き出しが出るまで間隔を空けてタップし直しています。
 
 ## 図形はスクショの色で確かめる
@@ -539,9 +538,9 @@ private fun mercatorY(latitude: Double): Double = ln(tan(PI / 4 + Math.toRadians
 
 実装前は3本とも「色の一致率 0%」で失敗し、実装後にパスすることを確認しています。
 
-## 同じテストを、プロバイダごとに回す
+## 同じテストをプロバイダごとに回す
 
-Step4 では、JUnit の `Parameterized` を使って、同じテストを MapLibre と Open Mobile Maps の両方で実行しました。テストの最初に、画面上のボタンで対象のプロバイダに切り替えます。
+Step4 では JUnit の `Parameterized` を使って、同じテストを MapLibre と Open Mobile Maps の両方で実行しました。テストの最初に、画面上のボタンで対象のプロバイダに切り替えます。
 
 ```kotlin:MapProvider.kt
 enum class MapProvider(private val label: String) {
@@ -588,7 +587,7 @@ class HelloMapScreenTest(private val provider: MapProvider) {
 }
 ```
 
-テストは「マーカー・吹き出し」2本と「円・線・多角形」3本を、プロバイダごとに回すので全部で10本です。結果は次のとおりでした。
+「マーカー・吹き出し」の2本と「円・線・多角形」の3本をプロバイダごとに回すので、テストは全部で10本です。結果は次のとおりでした。
 
 | | MapLibre | Open Mobile Maps |
 |---|---|---|
@@ -599,23 +598,23 @@ class HelloMapScreenTest(private val provider: MapProvider) {
 
 # ハマりどころまとめ
 
-- バージョンカタログのエイリアスに `for` を入れると、Kotlin の予約語とぶつかってビルドが壊れる。
-- AGP 9 では、`app` に Kotlin Android プラグインを書かなくてよい。
-- MapLibre SDK のバージョンが資料ごとに違う（公式ドキュメントは 13.4.1、`for-maplibre` 1.3.1 が依存しているのは 13.3.1）。使ったバージョンを明記しておくと安心。
+- バージョンカタログのエイリアスに `for` を入れると、Kotlin の予約語とぶつかってビルドが失敗する。
+- AGP 9 では `app` に Kotlin Android プラグインを書かなくてよい。
+- MapLibre SDK のバージョンが資料ごとに違う（MapConductor のドキュメントは 13.4.1、`for-maplibre` 1.3.1 が依存しているのは 13.3.1）。使ったバージョンを明記しておくと安心。
 - 地図のテストは、Compose のテストや Espresso ではアイドル待ちが終わらない。UiAutomator を使う。
 - マーカーをタップするときは、座標の少し上を狙う。
 - ズーム値は Google Maps 基準で、プロバイダをまたいで同じ縮尺になる。
 - Android 17（API 37）のエミュレータは、Mac ではソフトウェア描画になることがある。
 - Open Mobile Maps は OpenGL ES 3.2 必須で、Mac のエミュレータでは地図も図形も真っ白になる。タップと吹き出しは動くので気づきにくい。
 - Open Mobile Maps の公式手順は minSdk 28 以上だが、AAR の宣言は 26 で、minSdk 26 のままビルドできた。
-- ワイヤレスデバッグは、フリー Wi-Fi だとつながらないことが多い。
+- ワイヤレスデバッグはフリー Wi-Fi だとつながらないことが多い。
 
 # まとめ
 
 - MapConductor を使うと、MapLibre の地図に、マーカー・吹き出し・円・線・多角形を Compose らしい書き方で載せられました。APIキーも要りません。
 - 地図に載せるものは `MapView` のラムダに書くだけで、プロバイダに依存しないコードになります。
-- Open Mobile Maps に切り替えても、地図に載せるコードは1行も変えずに、同じ位置・同じ縮尺で描画されました。替えたのは `MapView` と、その State だけです。
-- ただし、プロバイダごとに動作環境の要件は違います。Open Mobile Maps の OpenGL ES 3.2 のように、ドキュメントに書かれていない落とし穴もあるので、プロバイダを替えたら実機でも確かめるのがおすすめです。
+- Open Mobile Maps に切り替えても、地図に載せるコードを1行も変えずに、マーカーや図形が同じ位置・同じ縮尺で描画されました。替えたのは `MapView` と、その State だけです。
+- ただし、プロバイダごとに動作環境の要件は違います。Open Mobile Maps の OpenGL ES 3.2 のように、MapConductor のドキュメントに書かれていない落とし穴もあるので、プロバイダを替えたら実機でも確かめるのがおすすめです。
 
 次はヒートマップやクラスタリング、GeoJSON も試してみたいと思います。
 
