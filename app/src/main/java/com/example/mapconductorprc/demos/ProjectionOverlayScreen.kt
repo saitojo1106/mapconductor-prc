@@ -54,12 +54,7 @@ import com.mapconductor.openmobilemaps.OpenMobileMapsDesign
 import com.mapconductor.openmobilemaps.OpenMobileMapsMapView
 import com.mapconductor.openmobilemaps.rememberOpenMobileMapsMapViewState
 import java.util.Locale
-import kotlin.math.asin
-import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.math.sqrt
 
 private val TOKYO_STATION = GeoPoint(35.6812, 139.7671)
 
@@ -68,23 +63,12 @@ private val INITIAL_CAMERA = MapCameraPosition(
     zoom = 14.5,
 )
 
-private const val EARTH_RADIUS_METERS = 6_371_000.0
-
 internal fun formatLatLng(point: GeoPointInterface?): String =
     if (point == null) {
         "—"
     } else {
         String.format(Locale.US, "%.5f, %.5f", point.latitude, point.longitude)
     }
-
-internal fun distanceMetersBetween(a: GeoPointInterface, b: GeoPointInterface): Double {
-    val dLat = Math.toRadians(b.latitude - a.latitude)
-    val dLon = Math.toRadians(b.longitude - a.longitude)
-    val lat1 = Math.toRadians(a.latitude)
-    val lat2 = Math.toRadians(b.latitude)
-    val h = sin(dLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(dLon / 2).pow(2)
-    return 2 * EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
-}
 
 private fun projectionCapabilityLabel(state: MapViewStateInterface<*>): String {
     val status = state.serviceRegistry.capabilityStatus(MapCapability.ScreenProjectionSync)

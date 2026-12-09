@@ -75,7 +75,7 @@ private val OUTSIDE_COLOR = Color(0xFF9E9E9E)
 private val CENTER_COLOR = Color(0xFF6A1B9A)
 
 // WGS84 の赤道半径。コアの Earth.RADIUS_METERS と同じ値。
-internal const val EARTH_RADIUS_METERS = 6378137.0
+internal const val WGS84_EARTH_RADIUS_METERS = 6378137.0
 
 /**
  * ハバーサイン公式による2点間の大圏距離（m）。
@@ -90,7 +90,7 @@ internal fun geofenceDistanceMeters(from: GeoPointInterface, to: GeoPointInterfa
     val sinHalfLat = sin(deltaLat / 2)
     val sinHalfLng = sin(deltaLng / 2)
     val a = sinHalfLat * sinHalfLat + cos(lat1) * cos(lat2) * sinHalfLng * sinHalfLng
-    return 2 * EARTH_RADIUS_METERS * asin(min(1.0, sqrt(a)))
+    return 2 * WGS84_EARTH_RADIUS_METERS * asin(min(1.0, sqrt(a)))
 }
 
 internal data class GeofenceSpot(
