@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mapconductorprc.demos.BulkMarkersScreen
 import com.example.mapconductorprc.demos.CustomIconsScreen
+import com.example.mapconductorprc.demos.GeoJsonScreen
+import com.example.mapconductorprc.demos.GroundRasterScreen
+import com.example.mapconductorprc.demos.HeatmapScreen
 
 /**
  * デモ画面1件分の登録エントリ。
@@ -56,6 +59,24 @@ private val demos: List<DemoEntry> = listOf(
         title = "Custom Icons (カスタムマーカーアイコン)",
         description = "色変更・画像・自作グリフなど MarkerIcon のカスタマイズ例、SDK切替",
         content = { CustomIconsScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "heatmap",
+        title = "Heatmap (ヒートマップ)",
+        description = "密度・重み付きポイントのヒートマップ、半径・不透明度・グラデーション切替、SDK切替",
+        content = { HeatmapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "geojson",
+        title = "GeoJSON (GeoJSONレイヤー)",
+        description = "GeoJSONの読み込み・種別別表示切替とカスタムスタイル、SDK切替",
+        content = { GeoJsonScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "ground-raster",
+        title = "Ground & Raster (GroundImage & RasterLayer)",
+        description = "GroundImage貼付けとRasterLayer（地理院タイル）の重ね表示、不透明度調整、SDK切替",
+        content = { GroundRasterScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
