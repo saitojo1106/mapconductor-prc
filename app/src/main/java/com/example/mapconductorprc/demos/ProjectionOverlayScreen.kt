@@ -68,7 +68,7 @@ private val INITIAL_CAMERA = MapCameraPosition(
     zoom = 14.5,
 )
 
-private const val EARTH_RADIUS_METERS = 6_371_000.0
+private const val PROJECTION_EARTH_RADIUS_METERS = 6_371_000.0
 
 internal fun formatLatLng(point: GeoPointInterface?): String =
     if (point == null) {
@@ -77,13 +77,13 @@ internal fun formatLatLng(point: GeoPointInterface?): String =
         String.format(Locale.US, "%.5f, %.5f", point.latitude, point.longitude)
     }
 
-internal fun distanceMetersBetween(a: GeoPointInterface, b: GeoPointInterface): Double {
+internal fun projectionDistanceMeters(a: GeoPointInterface, b: GeoPointInterface): Double {
     val dLat = Math.toRadians(b.latitude - a.latitude)
     val dLon = Math.toRadians(b.longitude - a.longitude)
     val lat1 = Math.toRadians(a.latitude)
     val lat2 = Math.toRadians(b.latitude)
     val h = sin(dLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(dLon / 2).pow(2)
-    return 2 * EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
+    return 2 * PROJECTION_EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
 }
 
 private fun projectionCapabilityLabel(state: MapViewStateInterface<*>): String {
@@ -349,7 +349,7 @@ fun ProjectionOverlayScreen(modifier: Modifier = Modifier) {
                 if (centrePoint != null) {
                     Text(
                         text = "カメラ中心との差: " +
-                            String.format(Locale.US, "%.1fm", distanceMetersBetween(camera.position, centrePoint)),
+                            String.format(Locale.US, "%.1fm", projectionDistanceMeters(camera.position, centrePoint)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

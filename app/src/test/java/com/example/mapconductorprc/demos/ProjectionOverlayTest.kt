@@ -22,13 +22,13 @@ class ProjectionOverlayTest {
 
     @Test
     fun distanceMeters_samePoint_isZero() {
-        assertEquals(0.0, distanceMetersBetween(tokyo, tokyo), 1e-9)
+        assertEquals(0.0, projectionDistanceMeters(tokyo, tokyo), 1e-9)
     }
 
     @Test
     fun distanceMeters_tokyoToKanda_isAbout1p2kmAndSymmetric() {
-        val forward = distanceMetersBetween(tokyo, kanda)
-        val backward = distanceMetersBetween(kanda, tokyo)
+        val forward = projectionDistanceMeters(tokyo, kanda)
+        val backward = projectionDistanceMeters(kanda, tokyo)
         assertTrue("expected about 1.0-1.5km but was $forward", forward in 1000.0..1500.0)
         assertEquals(forward, backward, 1e-6)
     }

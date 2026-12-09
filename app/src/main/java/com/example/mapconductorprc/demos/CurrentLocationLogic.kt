@@ -20,7 +20,7 @@ internal const val LOCATION_MIN_MOVE_METERS = 1.5
 internal const val SIMULATION_STEPS_PER_TURN = 30
 private const val SIMULATION_RADIUS_METERS = 35.0
 private const val SIMULATION_RADIUS_WOBBLE_METERS = 8.0
-private const val EARTH_RADIUS_METERS = 6_371_000.0
+private const val CURRENT_LOCATION_EARTH_RADIUS_METERS = 6_371_000.0
 
 internal val SIMULATION_CENTER = GeoPoint(35.6812, 139.7671)
 
@@ -41,7 +41,7 @@ internal fun distanceMetersBetween(from: GeoPointInterface, to: GeoPointInterfac
     val lat2 = Math.toRadians(to.latitude)
     val h = sin(dLat / 2) * sin(dLat / 2) +
         cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
-    return 2 * EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
+    return 2 * CURRENT_LOCATION_EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
 }
 
 // 起点から方位・距離で次の点を求める（球面近似）。シミュレーションの周回路に使う。
@@ -50,7 +50,7 @@ internal fun destinationPoint(
     bearingDegrees: Double,
     distanceMeters: Double,
 ): GeoPoint {
-    val angular = distanceMeters / EARTH_RADIUS_METERS
+    val angular = distanceMeters / CURRENT_LOCATION_EARTH_RADIUS_METERS
     val bearing = Math.toRadians(bearingDegrees)
     val lat1 = Math.toRadians(origin.latitude)
     val lon1 = Math.toRadians(origin.longitude)

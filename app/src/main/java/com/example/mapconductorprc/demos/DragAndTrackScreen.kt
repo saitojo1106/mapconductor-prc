@@ -65,7 +65,7 @@ private val ROUTE = listOf(
 private const val SMOOTHING_STEPS_PER_SEGMENT = 24
 private const val TRAIL_STEP_METERS = 3.0
 private const val MAX_TRAIL_POINTS = 5000
-private const val EARTH_RADIUS_METERS = 6_371_000.0
+private const val DRAG_TRACK_EARTH_RADIUS_METERS = 6_371_000.0
 
 private val INITIAL_CAMERA = MapCameraPosition(
     position = ROUTE.first(),
@@ -121,7 +121,7 @@ private fun distanceMeters(a: GeoPointInterface, b: GeoPointInterface): Double {
     val lat1 = Math.toRadians(a.latitude)
     val lat2 = Math.toRadians(b.latitude)
     val h = sin(dLat / 2).pow(2) + cos(lat1) * cos(lat2) * sin(dLon / 2).pow(2)
-    return 2 * EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
+    return 2 * DRAG_TRACK_EARTH_RADIUS_METERS * asin(sqrt(h.coerceIn(0.0, 1.0)))
 }
 
 private val ROUTE_CUMULATIVE_METERS: DoubleArray = buildList {
