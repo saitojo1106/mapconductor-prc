@@ -1,0 +1,141 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "tokyo-station",
+      "geometry": { "type": "Point", "coordinates": [139.7671, 35.6812] },
+      "properties": { "name": "東京駅", "kind": "station", "description": "山手線・中央線・東海道新幹線の接続駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "kanda-station",
+      "geometry": { "type": "Point", "coordinates": [139.7709, 35.6918] },
+      "properties": { "name": "神田駅", "kind": "station", "description": "山手線・中央総武線の駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "akihabara-station",
+      "geometry": { "type": "Point", "coordinates": [139.7731, 35.6984] },
+      "properties": { "name": "秋葉原駅", "kind": "station", "description": "山手線・京浜東北線・総武線の駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "otemachi-station",
+      "geometry": { "type": "Point", "coordinates": [139.7657, 35.6876] },
+      "properties": { "name": "大手町駅", "kind": "station", "description": "丸ノ内線・東西線などの駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "nihonbashi-station",
+      "geometry": { "type": "Point", "coordinates": [139.7745, 35.6834] },
+      "properties": { "name": "日本橋駅", "kind": "station", "description": "銀座線・東西線・浅草線の駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "yurakucho-station",
+      "geometry": { "type": "Point", "coordinates": [139.7633, 35.6752] },
+      "properties": { "name": "有楽町駅", "kind": "station", "description": "山手線・京浜東北線の駅" }
+    },
+    {
+      "type": "Feature",
+      "id": "hibiya-park",
+      "geometry": { "type": "Point", "coordinates": [139.7548, 35.6738] },
+      "properties": { "name": "日比谷公園", "kind": "spot", "description": "都心の公園スポット" }
+    },
+    {
+      "type": "Feature",
+      "id": "yamanote-line",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [139.7633, 35.6752],
+          [139.7671, 35.6812],
+          [139.7709, 35.6918],
+          [139.7731, 35.6984]
+        ]
+      },
+      "properties": { "name": "山手線（有楽町〜秋葉原）", "kind": "line", "description": "東京駅周辺を南北に結ぶ区間" }
+    },
+    {
+      "type": "Feature",
+      "id": "marunouchi-line",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [139.7649, 35.6717],
+          [139.7671, 35.6812],
+          [139.7657, 35.6876],
+          [139.7675, 35.6923]
+        ]
+      },
+      "properties": { "name": "丸ノ内線（銀座〜淡路町）", "kind": "line", "description": "東京駅・大手町を経由する区間" }
+    },
+    {
+      "type": "Feature",
+      "id": "keiyo-line",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [139.7671, 35.6812],
+          [139.7769, 35.6759],
+          [139.7729, 35.6699]
+        ]
+      },
+      "properties": { "name": "京葉線（東京〜築地）", "kind": "line", "description": "東京駅から八丁堀・築地方面への区間" }
+    },
+    {
+      "type": "Feature",
+      "id": "marunouchi-area",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [139.76, 35.685],
+            [139.77, 35.6855],
+            [139.771, 35.678],
+            [139.764, 35.6765],
+            [139.7595, 35.68],
+            [139.76, 35.685]
+          ]
+        ]
+      },
+      "properties": { "name": "丸の内ビジネスエリア", "kind": "area", "description": "東京駅西側のオフィス街エリア" }
+    },
+    {
+      "type": "Feature",
+      "id": "imperial-palace-area",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [139.752, 35.69],
+            [139.76, 35.6895],
+            [139.762, 35.683],
+            [139.755, 35.6785],
+            [139.7495, 35.684],
+            [139.752, 35.69]
+          ]
+        ]
+      },
+      "properties": { "name": "皇居エリア", "kind": "area", "description": "皇居東御苑周辺のエリア" }
+    },
+    {
+      "type": "Feature",
+      "id": "nihonbashi-area",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [139.768, 35.688],
+            [139.78, 35.687],
+            [139.781, 35.679],
+            [139.77, 35.678],
+            [139.768, 35.688]
+          ]
+        ]
+      },
+      "properties": { "name": "日本橋エリア", "kind": "area", "description": "日本橋周辺の再開発エリア" }
+    }
+  ]
+}
