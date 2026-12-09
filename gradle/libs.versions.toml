@@ -11,6 +11,7 @@ androidxJunit = "1.3.0"
 androidxTestRunner = "1.7.0"
 uiautomator = "2.4.0"
 playServicesLocation = "21.3.0"
+playServicesMaps = "20.0.0"
 lifecycle = "2.9.4"
 coroutines = "1.9.0"
 
@@ -35,6 +36,8 @@ mapconductor-compose = { group = "com.mapconductor", name = "compose" }
 mapconductor-icons = { group = "com.mapconductor", name = "icons" }
 mapconductor-maplibre = { group = "com.mapconductor", name = "for-maplibre" }
 mapconductor-openmobilemaps = { group = "com.mapconductor", name = "for-openmobilemaps" }
+mapconductor-googlemaps = { group = "com.mapconductor", name = "for-googlemaps" }
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 mapconductor-heatmap = { group = "com.mapconductor", name = "heatmap" }
 mapconductor-geojson = { group = "com.mapconductor", name = "geojson" }
 maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }
