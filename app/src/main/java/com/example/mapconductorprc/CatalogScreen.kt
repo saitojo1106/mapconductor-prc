@@ -22,14 +22,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.mapconductorprc.demos.AnimatedMarkerScreen
 import com.example.mapconductorprc.demos.BulkMarkersScreen
 import com.example.mapconductorprc.demos.CameraEventsScreen
+import com.example.mapconductorprc.demos.CircleGeofenceScreen
+import com.example.mapconductorprc.demos.CurrentLocationScreen
 import com.example.mapconductorprc.demos.CustomIconsScreen
+import com.example.mapconductorprc.demos.DragAndTrackScreen
 import com.example.mapconductorprc.demos.GeoJsonScreen
 import com.example.mapconductorprc.demos.GroundRasterScreen
 import com.example.mapconductorprc.demos.HeatmapScreen
+import com.example.mapconductorprc.demos.InfoBubbleScreen
+import com.example.mapconductorprc.demos.MapStyleDarkModeScreen
+import com.example.mapconductorprc.demos.MarkerClusteringScreen
+import com.example.mapconductorprc.demos.OsrmRoutingScreen
 import com.example.mapconductorprc.demos.PolygonHolesScreen
 import com.example.mapconductorprc.demos.PolylineAdvancedScreen
+import com.example.mapconductorprc.demos.ProjectionOverlayScreen
+import com.example.mapconductorprc.demos.SpotSearchSheetScreen
 
 /**
  * デモ画面1件分の登録エントリ。
@@ -98,6 +108,66 @@ private val demos: List<DemoEntry> = listOf(
         title = "Polygon Holes (穴あきポリゴン & 内外判定)",
         description = "穴あきポリゴンの表示切替、タップ位置の内外判定と吹き出し表示、SDK切替",
         content = { PolygonHolesScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "drag-and-track",
+        title = "Drag & Track (マーカードラッグ & GPS軌跡)",
+        description = "マーカーのドラッグ追従と擬似GPS軌跡の描画、現在地マーカーの移動、SDK切替",
+        content = { DragAndTrackScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "circle-geofence",
+        title = "Circle Geofence (円ジオフェンス & 内外判定)",
+        description = "スライダーで円の半径を動的変更し、スポットの圏内外判定と件数表示、SDK切替",
+        content = { CircleGeofenceScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "info-bubble",
+        title = "Info Bubble (吹き出しの展開表示)",
+        description = "マーカータップで吹き出しを開閉し、詳細パネルと移動アクションを表示",
+        content = { InfoBubbleScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "marker-clustering",
+        title = "Marker Clustering (マーカークラスタリング)",
+        description = "近接マーカーのクラスタ表示切替とズーム連動、クラスタ内訳の確認",
+        content = { MarkerClusteringScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "animated-marker",
+        title = "Animated Marker (マーカーアニメーション)",
+        description = "Drop / Bounce の標準アニメーションとイージング付きスムーズ移動・パルス演出、SDK切替",
+        content = { AnimatedMarkerScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "map-style-dark-mode",
+        title = "Map Style & Dark Mode (地図スタイル切替)",
+        description = "OSM / MapTiler の各スタイルとダークモード切替、システム連動の配色",
+        content = { MapStyleDarkModeScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "projection-overlay",
+        title = "Projection Overlay (座標投影オーバーレイ)",
+        description = "画面座標と地理座標の相互変換、追従ピンの精度とサポート状況の表示",
+        content = { ProjectionOverlayScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "current-location",
+        title = "Current Location (現在地表示)",
+        description = "位置情報権限の取得と測位、現在地マーカーの追従、疑似現在地による動作確認、SDK切替",
+        content = { CurrentLocationScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "osrm-routing",
+        title = "OSRM Routing (経路検索 & ルート描画)",
+        description = "OSRM API から経路を取得してポリライン描画、複数区間の切替と距離表示",
+        content = { OsrmRoutingScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "spot-search-sheet",
+        title = "Spot Search Sheet (スポット検索 BottomSheet)",
+        description = "BottomSheet・カルーセル・地図マーカーを双方向に連動させたスポット検索 UI",
+        content = { SpotSearchSheetScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
