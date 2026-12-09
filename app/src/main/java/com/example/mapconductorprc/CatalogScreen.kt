@@ -23,10 +23,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.mapconductorprc.demos.BulkMarkersScreen
+import com.example.mapconductorprc.demos.CameraEventsScreen
 import com.example.mapconductorprc.demos.CustomIconsScreen
 import com.example.mapconductorprc.demos.GeoJsonScreen
 import com.example.mapconductorprc.demos.GroundRasterScreen
 import com.example.mapconductorprc.demos.HeatmapScreen
+import com.example.mapconductorprc.demos.PolygonHolesScreen
+import com.example.mapconductorprc.demos.PolylineAdvancedScreen
 
 /**
  * デモ画面1件分の登録エントリ。
@@ -77,6 +80,24 @@ private val demos: List<DemoEntry> = listOf(
         title = "Ground & Raster (GroundImage & RasterLayer)",
         description = "GroundImage貼付けとRasterLayer（地理院タイル）の重ね表示、不透明度調整、SDK切替",
         content = { GroundRasterScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "camera-events",
+        title = "Camera Events (カメラ操作 & タップイベント)",
+        description = "地図タップ・長押しでのピン追加と吹き出し、Boundsフィット・回転・チルト操作、SDK切替",
+        content = { CameraEventsScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "polyline-advanced",
+        title = "Polyline Advanced (複数ルート & 測地線)",
+        description = "複数ルートの表示切替、geodesic/直線の切替、ポリラインのタップ判定、SDK切替",
+        content = { PolylineAdvancedScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "polygon-holes",
+        title = "Polygon Holes (穴あきポリゴン & 内外判定)",
+        description = "穴あきポリゴンの表示切替、タップ位置の内外判定と吹き出し表示、SDK切替",
+        content = { PolygonHolesScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
