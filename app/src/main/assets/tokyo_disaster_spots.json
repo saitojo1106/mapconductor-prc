@@ -1,0 +1,107 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "shelter-nihonbashi-es",
+      "geometry": { "type": "Point", "coordinates": [139.7728, 35.6868] },
+      "properties": { "name": "日本橋小学校", "category": "shelter", "description": "指定避難所（小学校）。発災時は施設の案内に従う", "address": "中央区日本橋本石町周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "shelter-marunouchi-es",
+      "geometry": { "type": "Point", "coordinates": [139.7628, 35.6798] },
+      "properties": { "name": "丸の内小学校", "category": "shelter", "description": "指定避難所（小学校）。東京駅丸の内口から近い", "address": "千代田区丸の内周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "shelter-kanda-es",
+      "geometry": { "type": "Point", "coordinates": [139.7688, 35.6932] },
+      "properties": { "name": "神田小学校", "category": "shelter", "description": "指定避難所（小学校）。神田駅南側の落ち着いた立地", "address": "千代田区神田周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "shelter-ginza-es",
+      "geometry": { "type": "Point", "coordinates": [139.7688, 35.6728] },
+      "properties": { "name": "銀座小学校", "category": "shelter", "description": "指定避難所（小学校）。銀座エリアの避難拠点", "address": "中央区銀座周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "shelter-bancho-es",
+      "geometry": { "type": "Point", "coordinates": [139.7408, 35.6862] },
+      "properties": { "name": "番町小学校", "category": "shelter", "description": "指定避難所（小学校）。皇居の西側、半蔵門方面の拠点", "address": "千代田区番町周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "wide-hibiya-park",
+      "geometry": { "type": "Point", "coordinates": [139.7548, 35.6738] },
+      "properties": { "name": "日比谷公園", "category": "wide_area", "description": "広域避難場所に指定された都立公園。広い芝生広場がある", "address": "千代田区日比谷公園1-2" }
+    },
+    {
+      "type": "Feature",
+      "id": "wide-imperial-gaien",
+      "geometry": { "type": "Point", "coordinates": [139.7572, 35.6852] },
+      "properties": { "name": "皇居外苑", "category": "wide_area", "description": "広域避難場所。和田倉門前から東御苑方面へ続く広場", "address": "千代田区皇居外苑" }
+    },
+    {
+      "type": "Feature",
+      "id": "wide-kitanomaru",
+      "geometry": { "type": "Point", "coordinates": [139.7518, 35.6912] },
+      "properties": { "name": "北の丸公園", "category": "wide_area", "description": "広域避難場所。皇居北側の公園で武道館がある", "address": "千代田区北の丸公園" }
+    },
+    {
+      "type": "Feature",
+      "id": "wide-ueno-park",
+      "geometry": { "type": "Point", "coordinates": [139.7745, 35.7156] },
+      "properties": { "name": "上野恩賜公園", "category": "wide_area", "description": "広域避難場所。上野エリアの大規模な避難スペース", "address": "台東区上野公園" }
+    },
+    {
+      "type": "Feature",
+      "id": "aed-tokyo-station",
+      "geometry": { "type": "Point", "coordinates": [139.7646, 35.6816] },
+      "properties": { "name": "東京駅（丸の内口）AED", "category": "aed", "description": "東京駅構内のAED設置想定地点（デモデータ）", "address": "千代田区丸の内1丁目" }
+    },
+    {
+      "type": "Feature",
+      "id": "aed-imperial-east",
+      "geometry": { "type": "Point", "coordinates": [139.7560, 35.6855] },
+      "properties": { "name": "皇居東御苑入口 AED", "category": "aed", "description": "東御苑入口付近のAED設置想定地点（デモデータ）", "address": "千代田区千代田1丁目" }
+    },
+    {
+      "type": "Feature",
+      "id": "aed-hibiya-park",
+      "geometry": { "type": "Point", "coordinates": [139.7565, 35.6742] },
+      "properties": { "name": "日比谷公園管理事務所 AED", "category": "aed", "description": "日比谷公園の管理施設側AED想定地点（デモデータ）", "address": "千代田区日比谷公園" }
+    },
+    {
+      "type": "Feature",
+      "id": "aed-nihonbashi-station",
+      "geometry": { "type": "Point", "coordinates": [139.7742, 35.6836] },
+      "properties": { "name": "日本橋駅コンコース AED", "category": "aed", "description": "日本橋駅構内のAED設置想定地点（デモデータ）", "address": "中央区日本橋周辺" }
+    },
+    {
+      "type": "Feature",
+      "id": "station-tokyo",
+      "geometry": { "type": "Point", "coordinates": [139.7671, 35.6812] },
+      "properties": { "name": "東京駅", "category": "station", "description": "山手線・中央線・東海道新幹線の接続駅", "address": "千代田区丸の内1丁目" }
+    },
+    {
+      "type": "Feature",
+      "id": "station-yurakucho",
+      "geometry": { "type": "Point", "coordinates": [139.7633, 35.6752] },
+      "properties": { "name": "有楽町駅", "category": "station", "description": "山手線・京浜東北線の駅", "address": "千代田区有楽町2丁目" }
+    },
+    {
+      "type": "Feature",
+      "id": "station-otemachi",
+      "geometry": { "type": "Point", "coordinates": [139.7657, 35.6876] },
+      "properties": { "name": "大手町駅", "category": "station", "description": "丸ノ内線・東西線などの駅", "address": "千代田区大手町1丁目" }
+    },
+    {
+      "type": "Feature",
+      "id": "station-kanda",
+      "geometry": { "type": "Point", "coordinates": [139.7709, 35.6918] },
+      "properties": { "name": "神田駅", "category": "station", "description": "山手線・中央総武線の駅", "address": "千代田区鍛冶町周辺" }
+    }
+  ]
+}
