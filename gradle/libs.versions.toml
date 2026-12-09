@@ -25,6 +25,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 mapconductor-bom = { group = "com.mapconductor", name = "mapconductor-bom", version.ref = "mapconductorBom" }
 mapconductor-core = { group = "com.mapconductor", name = "core" }
 mapconductor-compose = { group = "com.mapconductor", name = "compose" }
+mapconductor-icons = { group = "com.mapconductor", name = "icons" }
 mapconductor-maplibre = { group = "com.mapconductor", name = "for-maplibre" }
 mapconductor-openmobilemaps = { group = "com.mapconductor", name = "for-openmobilemaps" }
 maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }

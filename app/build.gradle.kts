@@ -49,6 +49,7 @@ dependencies {
     implementation(platform(libs.mapconductor.bom))
     implementation(libs.mapconductor.core)
     implementation(libs.mapconductor.compose)
+    implementation(libs.mapconductor.icons)
     implementation(libs.mapconductor.maplibre)
 
     implementation(libs.openmobilemaps.mapscore)

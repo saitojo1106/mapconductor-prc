@@ -14,7 +14,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                HelloMapScreen(modifier = Modifier.fillMaxSize())
+                CatalogScreen(modifier = Modifier.fillMaxSize())
             }
         }
     }

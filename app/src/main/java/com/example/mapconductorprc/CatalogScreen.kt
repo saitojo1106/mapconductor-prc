@@ -1,0 +1,109 @@
+package com.example.mapconductorprc
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+/**
+ * デモ画面1件分の登録エントリ。
+ *
+ * 新しいデモを追加する場合は [demos] に1行足すだけ。
+ * 表示先は demos 配下の画面 Composable を渡す。
+ */
+data class DemoEntry(
+    val id: String,
+    val title: String,
+    val description: String,
+    val content: @Composable () -> Unit,
+)
+
+private val demos: List<DemoEntry> = listOf(
+    DemoEntry(
+        id = "hello-map",
+        title = "Hello Map (基本図形 & SDK切替)",
+        description = "MapLibre / Open Mobile Maps 切替、基本図形、マーカー・吹き出し",
+        content = { HelloMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
+)
+
+@Composable
+fun CatalogScreen(modifier: Modifier = Modifier) {
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    val selected = demos.firstOrNull { it.id == selectedId }
+
+    if (selected != null) {
+        BackHandler { selectedId = null }
+        Column(modifier = modifier.fillMaxSize()) {
+            TextButton(
+                onClick = { selectedId = null },
+                modifier = Modifier.statusBarsPadding(),
+            ) {
+                Text("← 戻る")
+            }
+            Text(
+                text = selected.title,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                selected.content()
+            }
+        }
+    } else {
+        Column(modifier = modifier.fillMaxSize()) {
+            Text(
+                text = "MapConductor デモカタログ",
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+            )
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+            ) {
+                items(demos, key = { it.id }) { demo ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedId = demo.id },
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                text = demo.title,
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = demo.description,
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
