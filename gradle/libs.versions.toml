@@ -28,6 +28,7 @@ mapconductor-compose = { group = "com.mapconductor", name = "compose" }
 mapconductor-icons = { group = "com.mapconductor", name = "icons" }
 mapconductor-maplibre = { group = "com.mapconductor", name = "for-maplibre" }
 mapconductor-openmobilemaps = { group = "com.mapconductor", name = "for-openmobilemaps" }
+mapconductor-geojson = { group = "com.mapconductor", name = "geojson" }
 maplibre-android-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }
 openmobilemaps-mapscore = { group = "io.openmobilemaps", name = "mapscore", version.ref = "openMobileMaps" }
 
