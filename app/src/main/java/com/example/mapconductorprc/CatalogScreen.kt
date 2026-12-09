@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.mapconductorprc.demos.BulkMarkersScreen
+import com.example.mapconductorprc.demos.CustomIconsScreen
 
 /**
  * デモ画面1件分の登録エントリ。
@@ -42,6 +44,18 @@ private val demos: List<DemoEntry> = listOf(
         title = "Hello Map (基本図形 & SDK切替)",
         description = "MapLibre / Open Mobile Maps 切替、基本図形、マーカー・吹き出し",
         content = { HelloMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "bulk-markers",
+        title = "Bulk Markers (大量マーカー)",
+        description = "100〜1,000件のマーカーを個別 Marker / バルク Markers で比較、SDK切替",
+        content = { BulkMarkersScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "custom-icons",
+        title = "Custom Icons (カスタムマーカーアイコン)",
+        description = "色変更・画像・自作グリフなど MarkerIcon のカスタマイズ例、SDK切替",
+        content = { CustomIconsScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
