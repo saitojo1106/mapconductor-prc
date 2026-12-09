@@ -57,6 +57,8 @@ dependencies {
     implementation(libs.mapconductor.openmobilemaps)
     implementation(libs.mapconductor.heatmap)
 
+    implementation(libs.play.services.location)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
