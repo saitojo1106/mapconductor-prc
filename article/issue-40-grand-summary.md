@@ -36,11 +36,11 @@ MapConductor 1.3.1 を起点に、このリポジトリでは 40 本の Issue �
 | 1 | **「同じ Compose コードでプロバイダを差し替えられる」は本当**。ただし差し替わるのは `MapView` と State だけで、スタイル・認証・課金・表現力は差し替わらない | `HelloMapScreen` のオーバーレイ定義を 1 行も変えずに MapLibre / OMM / Google へ移行。最小差分はどのプロバイダも 6 行 |
 | 2 | **APK サイズを決めるのはアダプタではなく SDK の `.so`**。MapConductor のアダプタは 170〜360 KB しかない | MapLibre `.so` 46.3 MiB / OMM 30.8 MiB（4 ABI 合計）。アダプタ AAR は 168,518〜362,387 B |
 | 3 | **Capability API は「宣言しているプロバイダ」でしか使えない**。MapLibre は 0/17、OMM は 8/17 | `capabilityStatus()` の既定は `Unknown`。`isKnownUnsupported()` は `Unsupported` のときだけ true |
-| 4 | **最大の実務リスクは描画ではなくライフサイクル**。画面回転・プロセス復帰で状態が消える | 既存 29 画面すべてが `remember` のみ。`rememberSaveable` / `onSaveInstanceState` は未使用（#29） |
+| 4 | **最大の実務リスクは描画ではなくライフサイクル**。画面回転・プロセス復帰で状態が消える | #29 の時点のデモ画面はすべて `remember` のみ。`rememberSaveable` / `onSaveInstanceState` は未使用 |
 | 5 | **オフラインとキャッシュ制御は 1.3.1 の公開 API では完結しない** | `mapViewHolder` は internal。MapLibre ambient 50MB / OMM 50 MiB が既定で、容量変更もリージョン取得も不可 |
 | 6 | **地図画面の UI テストは Espresso では書けない**。UiAutomator + スクショ画素判定に寄せる必要がある | メインスレッドがアイドルにならず `AppNotIdleException`。プロバイダ × 5 ケースの計 10 本を UiAutomator で実行 |
 | 7 | **Flutter からは「プロトコルを純粋 Kotlin に切り出す」のが正解**。描画は `PlatformView` のまま | 5 メソッドのプロトコルを JVM テスト 22 件で固定。Hybrid Composition 必須（SurfaceView 系） |
-| 8 | **KMP 対応はまだ「素材はあるが成果物がない」状態** | `core` は 432 クラス中 Android 参照 38・Compose 参照 152。KMP 用の metadata variant は 0 |
+| 8 | **KMP 対応はまだ「素材はあるがライブラリ成果物がない」状態**。共有モデルのサンプルはアプリ側で実装できる | `core` は 432 クラス / 152 ソース。`android.*` import 25・`androidx.compose.*` import 31。KMP 用の metadata variant は 0（#35 で共有モデル 21 ケースを実装） |
 
 # 検証の全体像
 
@@ -59,16 +59,16 @@ MapConductor 1.3.1 を起点に、このリポジトリでは 40 本の Issue �
 | 画面設計・リリース | #36〜#39 | 4 | レスポンシブ / BOM 更新 / Compose Preview / アクセシビリティ |
 | 総括 | #40 | 1 | 本記事 |
 
-現時点のリポジトリには、**デモ画面 29 本**、**ユニットテスト 25 クラス / 302 件**、**Instrumented Test 3 クラス**があります。
+現時点のリポジトリには、**デモ画面 31 本（`*Screen.kt`）**、**ユニットテスト 28 クラス / 355 件**、**Instrumented Test 3 クラス**があります。
 
 ```text
 $ ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew :app:testDebugUnitTest
 BUILD SUCCESSFUL
-302 tests / 0 failures / 0 errors / 0 skipped（25 クラス）
+355 tests / 0 failures / 0 errors / 0 skipped（28 クラス）
 
 $ ANDROID_HOME=$HOME/Library/Android/sdk ./gradlew :app:assembleDebug
 BUILD SUCCESSFUL
-app-debug.apk: 97,843,844 B（93.3 MiB）
+app-debug.apk: 98,929,103 B（94.3 MiB）
 ```
 
 ## 検証環境
@@ -90,7 +90,7 @@ app-debug.apk: 97,843,844 B（93.3 MiB）
 各記事の「主な結論・実測値」を 1 行にまとめました。`状態` 列は、本記事執筆時点で記事ファイルが存在するかを示します。
 
 :::note info
-#35（KMP）・#38（Compose Preview）・#39（アクセシビリティ）は、本記事執筆時点ではブランチのみで記事ファイルが未作成です。インデックスにはテーマと、**本記事のために追加で計測した数値**（KMP のクラス構成、`@Preview` の有無、`contentDescription` の件数）を載せています。未稿の 3 本を「検証済み」と偽らないための注記です。
+#35・#38・#39 も、本記事の執筆中に main へマージされました。インデックスの数値は各記事の実測値を引用しています。全 40 本の記事が `article/` 配下に揃っています。
 :::
 
 ## 導入・土台（#1）
@@ -156,16 +156,16 @@ app-debug.apk: 97,843,844 B（93.3 MiB）
 |---|---|---|---|---|
 | 33 | Flutter PlatformView | コマンド 3 + イベント 2 の 5 メソッド。純粋ブリッジ 22 ケース。Hybrid Composition から始める。SurfaceView / スレッドマージ / `ComposeView.dispose` が要点 | `issue-33-flutter-platformview.md` | 既刊 |
 | 34 | Dart Native（JNIgen） | ファサード 10 API・23 ケース。距離 12〜16ns、10 万座標 bounds 57µs、JSON 10,000 件は 1.6〜10ms。JSON をホットパスに置かない | `issue-34-dart-native-jnigen.md` | 既刊 |
-| 35 | KMP 視点 | `core` 1.3.1 は 432 クラス中 Android 参照 38・Compose 参照 152・coroutines 参照 66。Maven の variant は Android release 3 種のみで KMP metadata は無い | （未稿） | 未稿 |
+| 35 | KMP 視点 | `core` は 432 クラス / 152 ソース。`android.*` import は 25 ソース、`androidx.compose.*` は 31 ソース。97 ファイル（64%）は直接 import なし。共有モデルサンプル 21 ケース | `issue-35-kmp-abstraction.md` | 既刊 |
 
 ## 画面設計・リリース（#36〜#39）
 
 | # | テーマ | 主な結論・実測値 | 記事 | 状態 |
 |---|---|---|---|---|
-| 36 | レスポンシブ | 600dp / 840dp の Material 3 境界。リサイズで `MapView` を作り直さない。12 ケース（現在全 302 件） | `issue-36-responsive-layout.md` | 既刊 |
+| 36 | レスポンシブ | 600dp / 840dp の Material 3 境界。リサイズで `MapView` を作り直さない。12 ケース（現在全 355 件） | `issue-36-responsive-layout.md` | 既刊 |
 | 37 | BOM アップグレード | 1.3.1 → 1.5.0 でビルド・テスト 290 件は成功。ただし MapLibre 13.4.1 → 13.7.1、play-services-maps 20.0.0 → 20.1.0、debug APK +2.63 MB、`libtile_png_jni.so` が新規 | `issue-37-bom-upgrade-guide.md` | 既刊 |
-| 38 | Compose Preview | デモ画面 29 本に対して `@Preview` は **0 件**。ネイティブ描画の `MapView` を差し替える Fake State が無いと周囲 UI も確認できない | （未稿） | 未稿 |
-| 39 | アクセシビリティ | 29 画面中 `contentDescription` は **1 箇所**（写真サムネイル）。Compose の `Icon` は 0 件、`semantics` 修飾子も 0 件。地図キャンバスは UiAutomator のツリーに出ない | （未稿） | 未稿 |
+| 38 | Compose Preview | `LocalInspectionMode` でネイティブ `MapView` を composition から外す `PreviewSafeMapContainer`。ライト / ダーク / タブレットの 3 プレビュー。11 ケース | `issue-38-compose-preview.md` | 既刊 |
+| 39 | アクセシビリティ | 代替リスト + ライブリージョン + `contentDescription` / `stateDescription` + WCAG 2.1 コントラスト計算 + ピンチ不要の 6 ボタン。21 ケース | `issue-39-accessibility.md` | 既刊 |
 
 ## 総括（#40）
 
@@ -181,7 +181,7 @@ app-debug.apk: 97,843,844 B（93.3 MiB）
 |---|---:|---|
 | debug APK（2 プロバイダ） | 97,299,285 B / 92.79 MiB | #25 |
 | debug APK（3 プロバイダ） | 97,761,924 B / 93.2 MiB | #31 |
-| debug APK（現在・29 画面） | 97,843,844 B / 93.3 MiB | 本記事で再測 |
+| debug APK（現在・31 画面） | 98,929,103 B / 94.3 MiB | 本記事で再測 |
 | release APK（1.3.1・R8 有効） | 93,160,546 B | #37 |
 | APK 内 `.so`（4 ABI・2 プロバイダ） | 80,938,048 B / 77.19 MiB（APK の 83.2%） | #25 |
 | `arm64-v8a` の `.so` 合計 | 21,246,072 B / 20.26 MiB | #25 |
@@ -234,30 +234,32 @@ GestureScroll / GestureZoom (Unsupported):
 
 ## テスト
 
-現在のユニットテストは 25 クラス / 302 件です。クラス別の件数は次のとおりで、多い順に並べています。
+現在のユニットテストは 28 クラス / 355 件です。クラス別の件数は次のとおりで、多い順に並べています。
 
 | テストクラス | 件数 | テストクラス | 件数 |
 |---|---:|---|---:|
-| `MapConductorJniFacadeTest` | 23 | `OtherProvidersMigrationTest` | 11 |
-| `FlutterMapBridgeTest` | 22 | `MeasureToolLogicTest` | 10 |
-| `RecompositionOptLogicTest` | 18 | `ProviderComparisonLogicTest` | 9 |
-| `PhotoMapLogicTest` | 17 | `MapStyleDarkModeTest` | 8 |
-| `SpotSearchSheetTest` | 16 | `PolygonHolesClassifyTest` | 8 |
-| `ScreenshotRegressionTest` | 16 | `CircleGeofenceTest` | 8 |
-| `EdgeCaseStressLogicTest` | 15 | `CurrentLocationLogicTest` | 7 |
-| `ThreeProvidersLogicTest` | 15 | `OfflineCacheLogicTest` | 7 |
-| `DisasterMapLogicTest` | 14 | `InfoBubbleSelectionTest` | 6 |
-| `TiltCompassTest` | 13 | `AnimatedMarkerEasingTest` | 6 |
-| `OsrmRouteParserTest` | 13 | `ProjectionOverlayTest` | 4 |
-| `UdfMapViewModelTest` | 12 | | |
-| `ResponsiveLayoutLogicTest` | 12 | | |
-| `MarkerClusteringTest` | 12 | **合計** | **302** |
+| `MapConductorJniFacadeTest` | 23 | `UdfMapViewModelTest` | 12 |
+| `FlutterMapBridgeTest` | 22 | `ResponsiveLayoutLogicTest` | 12 |
+| `AccessibleMapLogicTest` | 21 | `MarkerClusteringTest` | 12 |
+| `KmpSharedModelDemoTest` | 21 | `PreviewSafeMapLogicTest` | 11 |
+| `RecompositionOptLogicTest` | 18 | `OtherProvidersMigrationTest` | 11 |
+| `PhotoMapLogicTest` | 17 | `MeasureToolLogicTest` | 10 |
+| `SpotSearchSheetTest` | 16 | `ProviderComparisonLogicTest` | 9 |
+| `ScreenshotRegressionTest` | 16 | `MapStyleDarkModeTest` | 8 |
+| `EdgeCaseStressLogicTest` | 15 | `PolygonHolesClassifyTest` | 8 |
+| `ThreeProvidersLogicTest` | 15 | `CircleGeofenceTest` | 8 |
+| `DisasterMapLogicTest` | 14 | `CurrentLocationLogicTest` | 7 |
+| `TiltCompassTest` | 13 | `OfflineCacheLogicTest` | 7 |
+| `OsrmRouteParserTest` | 13 | `InfoBubbleSelectionTest` | 6 |
+| | | `AnimatedMarkerEasingTest` | 6 |
+| | | `ProjectionOverlayTest` | 4 |
+| | | **合計** | **355** |
 
 テストの傾向として、**Android / Compose に依存しない純粋ロジックへ寄せた**ものばかりです。距離計算、境界値、状態遷移、プロトコルのバリデーション、料金計算。逆に、ネイティブ描画そのものは UiAutomator とスクショ画素判定でしか守れていません。
 
 ## マニフェスト（ここが実務で効く）
 
-40 本の横断調査で、記事があまり触れていなかった重要な事実が AAR の Manifest から出てきました。**本記事で新たに確認した実測**です。
+40 本の横断調査で、記事があまり触れていなかった重要な事実が AAR の Manifest から出てきました。**本記事と #35 で確認した実測**です。
 
 | 由来 | 宣言 | 実務への影響 |
 |---|---|---|
@@ -291,8 +293,8 @@ GestureScroll / GestureZoom (Unsupported):
 | ジェスチャー単位の細かい制御が必要 | OMM はタッチハンドラ全体の ON/OFF のみ | MapLibre の `UiSettings` |
 | 大規模クラスタリングを本番品質で | 標準は experimental、自作は境界・アニメーションが弱い | 標準モジュール + 実機検証、またはサーバ側クラスタ |
 | iOS も同じコードで出したい | 本記事の検証は Android のみ。iOS アダプタは別設計 | Flutter プラグイン、または iOS 側で別実装 |
-| KMP の common UI に載せたい | `core` は Android AAR で Compose 参照 152 クラス。KMP variant が無い | モデルだけ共有し、UI はプラットフォーム別 |
-| アクセシビリティが調達要件 | 地図キャンバスがアクセシビリティツリーに出ない。画面側の対応も未着手 | 代替テキスト UI を別途設計 |
+| KMP の common UI に載せたい | `core` は Android AAR で、152 ソース中 31 が Compose を import。KMP variant が無い | モデルだけ共有し、UI はプラットフォーム別 |
+| アクセシビリティが調達要件 | 地図キャンバスがアクセシビリティツリーに出ない。#39 の代替リスト + ライブリージョン方式で対応できるが、実機 TalkBack は未検証 | 代替リスト・操作ボタン・読み上げを別途設計 |
 | APK を極限まで小さくしたい | `.so` だけで 30.8〜46.3 MiB（4 ABI） | ABI split / App Bundle、または Google Maps（`.so` 0） |
 
 ## 導入可否フロー
@@ -493,7 +495,7 @@ adb shell setprop debug.angle.feature_overrides_disabled 'supportsBlend*'
 
 **症状**: 回転するとカメラが東京駅に戻り、選択中のマーカー・フィルタ・負荷設定が消える。
 
-**原因**: デモ 29 画面が状態をすべて `remember` で持ち、`rememberSaveable` も `onSaveInstanceState` も使っていません。`MapViewState` 自体も再生成されます。
+**原因**: #29 の時点のデモ画面は状態をすべて `remember` で持ち、`rememberSaveable` も `onSaveInstanceState` も使っていませんでした。`MapViewState` 自体も再生成されます。
 
 **回避**: 3 点セットで対応します。
 
@@ -595,6 +597,8 @@ LaunchedEffect(activeProvider) {
 | `CircleState.fillColor` の既定が白半透明で見えない | 塗り色・alpha・線幅を明示 |
 | 地理院タイルがぼやける / 欠ける | `tileSize = 256` を明示（既定 512） |
 | 吹き出しが画面外に出ると描画されない | カメラを戻す。座標直接版のカスタム吹き出しは無い |
+| `@Preview` で地図が落ちる / 真っ白 | `LocalInspectionMode.current` が true のときネイティブ `MapView` を composition しない（#38） |
+| TalkBack でマーカーを個別に選べない | 地図の外に代替リスト + `liveRegion` + ピンチ不要の操作ボタン（#39） |
 | Longdo で `onMapLongClick` が来ない | 未使用（`@Suppress`）。UI から外す |
 | HERE の既定 projection が Globe | 2D 画面では `projection = MapProjection.Mercator` を明示 |
 
@@ -694,82 +698,114 @@ JNIgen のチェックリストは次の 5 つです。
 
 ## 現状の計測
 
-KMP 視点で `core:1.3.1` の AAR を分解した結果です（本記事で計測）。
+#35 で `core:1.3.1` と `compose:1.3.1` の AAR / sources jar を静的解析した結果です。
 
-| 項目 | 値 |
-|---|---:|
-| `core` のクラス数 | 432 |
-| `android.*` を参照するクラス | 38（約 8.8%） |
-| `androidx.compose.*` を参照するクラス | 152（約 35%） |
-| `kotlinx.coroutines.*` を参照するクラス | 66（約 15%） |
-| Maven の variant | Android release の api / runtime / sources の 3 つのみ |
-| KMP metadata variant | **0** |
-| `core` の Manifest | GLES 3.0 必須、`largeHeap="true"` |
+| モジュール | class ファイル | `.kt` ソース | `android.*` import | `java.*` import | `androidx.compose.*` import |
+|---|---:|---:|---:|---:|---:|
+| `core` | 432 | 152 | 25 | 26 | 31 |
+| `compose` | 66 | 23 | 6 | 6 | 23 |
 
-`compose` モジュールも 66 クラス中 12 クラスが Android 参照で、Compose UI に依存します。
+`core` の 152 ファイルのうち **97 ファイル（約 64%）は `android.*` / `java.*` / `androidx.compose.*` を直接 import していません**。ただし「直接 import がない = そのまま `commonMain` でコンパイルできる」ではありません。参照先の型が Android 依存だったり、`java.util.concurrent` を間接的に使っていたりします。
 
-一方で、**移植しやすい塊ははっきりしています**。
+成果物は AAR のみで、KMP の `klib` や `*-metadata` は公開されていません。`core` の Manifest は GLES 3.0 必須と `largeHeap="true"` を持ちます。
 
-| パッケージ | クラス数（例） | KMP への素地 |
-|---|---:|---|
-| `features`（GeoPoint / GeoRectBounds） | 5 | 純 Kotlin。そのまま common へ移せそう |
-| `geometry`（リング分割・円・GeoJSON） | 5+ | 純 Kotlin |
-| `spherical`（WGS84・測地線・最近点） | 16 | 純 Kotlin。距離計算の重複実装をここへ寄せられる |
-| `zoom` / `geocell` | 4 / 19 | 純 Kotlin |
-| `marker` / `raster` / `groundimage` | 101 / 37 / 29 | Android Bitmap / Drawable / Matrix 依存が混ざる |
-| `map`（State / Holder） | 55 | Compose State と Android View に依存 |
+## 依存境界は 4 層
 
-## KMP 化に必要な分割
+| 層 | 代表的な型 | KMP への距離 | 主なブロッカー |
+|---|---|---|---|
+| 値オブジェクト・数理 | `GeoPoint` / `GeoRectBounds` / `MapCameraPosition` / `spherical` / `geometry` / `zoom` | **近い**。ほぼ純粋 Kotlin | `java.io.Serializable`、一部の `Offset` / `Dp` |
+| 状態モデル | `MarkerState` / `MapViewState` / `*State` | **近いが要改造** | Compose Runtime の `MutableState`、`extra: Serializable` |
+| 描画・アイコン | `MarkerIconInterface` / `ColorDefaultIcon` / `MarkerTileRenderer` | **遠い** | `android.graphics.Bitmap` / `Canvas` / `Typeface` / `Drawable` |
+| 画面ホスト | `MapViewBase` / `BaseMapViewSaver` / 各プロバイダ | **プラットフォーム固有** | `AndroidView` / `Context` / `Bundle` / 各 SDK の View |
 
-現実的なのは「全部を KMP にする」ではなく、**3 層に割る**ことです。
+パッケージ別に見ると、切れ目はもっとはっきりします。
+
+| パッケージ | ファイル数 | Android | JVM | Compose | 評価 |
+|---|---:|---:|---:|---:|---|
+| `core.features` | 2 | 0 | 2 | 0 | `Serializable` を外せば共有可 |
+| `core.spherical` | 14 | 0 | 0 | 1 | ほぼ純粋。`Offset` 1 箇所のみ要注意 |
+| `core.geometry` | 4 | 0 | 0 | 0 | **そのまま共有候補** |
+| `core.zoom` | 2 | 0 | 0 | 0 | **そのまま共有候補** |
+| `core.projection` | 5 | 0 | 0 | 4 | 数理は共有可。`Offset` が API に露出 |
+| `core.map` | 17 | 4 | 3 | 6 | カメラは共有可。View ホストは不可 |
+| `core.marker` | 32 | 12 | 3 | 10 | 状態は共有可。アイコンが Android 固定 |
+| `core.geocell` | 4 | 0 | 2 | 2 | 数理は共有可。`java.util` 依存 |
+| `settings` | 1 | 0 | 0 | 1 | `Dp` が API に露出 |
+
+### 3 つの決定的な事実
+
+1. **`GeoPoint` は `java.io.Serializable` のためだけに JVM 扱い**。`GeoPointInterface` 自体は純粋です。`Serializable` を外し、`altitude` の null 許容を揃えるだけで大きく前進します
+2. **`MarkerState` は状態と描画が同じファイル**。`MarkerState` 本体は `Bitmap` を使いませんが、同じ `Marker.kt` に `BitmapIcon(bitmap: Bitmap, ...)` が定義されています。「状態は共有、アイコンはプラットフォーム」と分ける必要があります
+3. **`compose` は Compose Multiplatform 対応ではありません**。`MapViewBase` の型引数が `ActualMapView : View` で Android 固定。`compose` 23 ファイルはすべて Compose を import し、6 ファイルが `android.*`（`MapViewBase` の `AndroidView`、`BaseMapViewSaver` の `Bundle`、`MarkerAnimationLayer` の `Interpolator` など）を使います
+
+プロバイダ AAR もすべて Android です（`for-maplibre` 117 クラス、`for-googlemaps` 116、`for-openmobilemaps` 75、`icons` 15、`geojson` 61）。ここを common に移すのではなく、**インターフェースを common、実装を各 source set** に置くのが自然です。
+
+## KMP 化のロードマップ
+
+#35 が示した段階を、採用判断に必要な順に圧縮します。
+
+| Phase | やること | 現実性 |
+|---|---|---|
+| 0 | アプリ側で共有モデル（`KmpCamera` / `KmpMarker` / アダプタ）を分離する | **今日できる**。#35 で 21 ケース実装済み |
+| 1 | `core` を `core-model` と `core-android` に割る | `features` / `geometry` / `spherical` / `zoom` が候補 |
+| 2 | 状態層を Compose Multiplatform の Runtime に寄せる | `MapViewState` は `android.*` 非依存なので可能性あり |
+| 3 | `MapViewBase` を `expect` / `actual` に分ける | `ActualMapView : View` の除去が前提 |
+| 4 | プロバイダをプラットフォーム別に実装する | iOS アダプタの新規実装 |
+| 5 | テストを `commonTest` / `androidUnitTest` に分ける | `MapDriverConformance` は JUnit 非依存で再利用可 |
 
 ```kotlin
-// 1) commonMain: モデルと計算（Android 非依存）
-data class GeoPoint(val latitude: Double, val longitude: Double)
+// Phase 0: アプリ側の共有モデル（#35 のサンプル）
+data class KmpCamera(
+    val latitude: Double,
+    val longitude: Double,
+    val zoom: Double,
+    val bearing: Double,
+    val tilt: Double,
+)
 
-fun distanceMeters(a: GeoPoint, b: GeoPoint, earthRadiusMeters: Double = 6_371_008.8): Double =
-    haversine(a, b, earthRadiusMeters)
+fun KmpCamera.toMapCameraPosition(): MapCameraPosition = MapCameraPosition(
+    position = GeoPoint(latitude, longitude),
+    zoom = zoom,
+    bearing = normalizeBearing(bearing),
+    tilt = tilt.coerceIn(0.0, 60.0),
+)
 
-// 2) commonMain: 地図の抽象（Compose Multiplatform の State を使う）
-interface MapViewState {
-    val cameraPosition: State<MapCameraPosition>
-    val isMapReady: State<Boolean>
-    fun moveCameraTo(position: MapCameraPosition, durationMillis: Long = 0)
-    fun toScreenOffset(point: GeoPoint): Offset?
-}
-
-// 3) androidMain / iosMain: プロバイダ実装
-expect class PlatformMapViewState : MapViewState
+fun MapCameraPosition.toKmpCamera(): KmpCamera = KmpCamera(
+    latitude = position.latitude,
+    longitude = position.longitude,
+    zoom = zoom,
+    bearing = bearing,
+    tilt = tilt,
+)
 ```
-
-必要な作業は次の 4 つです。
-
-1. `core-geometry`（features / geometry / spherical / zoom / geocell）を `commonMain` へ切り出す
-2. `core` の Compose 依存（152 クラス）を `MapViewState` と描画から分離する
-3. `MapLibreMapView` / `OpenMobileMapsMapView` / `GoogleMapView` を `expect` / `actual` にする
-4. iOS アダプタを追加する（MapLibre Native / MapKit / Google Maps iOS）
 
 ## 今日できること
 
 KMP 対応を待たずに、**共有コードに置いてよいもの**はあります。
 
-- 座標・距離・面積・bounds・内外判定（#22 / #34 のファサードが実証）
+- 座標・距離・面積・bounds・内外判定（#22 / #34 / #35 が実証）
 - 検索条件・フィルタ・並び順などのドメインロジック
 - `MapViewState` を持たない ViewModel（#27 の判断と同型）
 - プロトコル（#33 の 5 メソッド）と JSON スキーマ
+- カメラの値オブジェクトと正規化（#35 の `KmpCamera`）
 
-逆に、共有コードに置いてはいけないものは `MapViewState`・`MarkerState`・`InfoBubble` です。これらは Compose とネイティブ View のライフサイクルに密結合しています。KMP の ViewModel に `MapViewState` を入れると、iOS 側で同じ抽象を用意できないときに破綻します。
+逆に、共有コードに置いてはいけないものは `MapViewState`・`MarkerState`・`InfoBubble`・アイコン・`Dp` です。これらは Compose とネイティブ View のライフサイクル、または Android の描画型に密結合しています。
+
+### 共有モデルで踏んだ 2 つの罠（#35）
+
+- **`MapCameraPosition` の `equals` は `Any.equals` ではない**。`assertEquals(expected, actual)` が参照比較になり得るため、フィールドごとに比較するか `equals(MapCameraPositionInterface)` を明示します
+- **`GeoPoint.altitude` は interface では nullable、実装では非 null**。`altitude = null` を返す実装を `GeoPoint` に変換すると `0.0` になります。`Double?` を維持するならアダプタのテストで固定します
 
 ## 期待
 
 MapConductor 1.5.0 は 1.3.1 とソース互換でビルドが通りましたが、KMP の metadata variant はまだありません。今後期待したいのは次の順です。
 
-1. `core-geometry` の KMP 公開（計算ロジックだけでよい）
+1. `core-model` の KMP 公開（`features` / `geometry` / `spherical` / `zoom` だけでよい）
 2. `MapViewState` の `expect` / `actual` 化と `isMapReady` の State 化（#30 Top 3 と同一）
 3. iOS アダプタ（MapLibre / MapKit）
 4. Compose Multiplatform の `MapView` 実装
 
-「Android の Compose ラッパー」から「KMP の地図抽象」へ進むには、**State と View の分離**が先決です。Capability の未宣言（#30 Top 1）と投影 API の置き場所（Top 3）は、KMP 化しても同じ問題として残ります。
+「Android の Compose ラッパー」から「KMP の地図抽象」へ進むには、**状態と View、状態とアイコンの分離**が先決です。Capability の未宣言（#30 Top 1）と投影 API の置き場所（Top 3）は、KMP 化しても同じ問題として残ります。
 
 # 今後の MapConductor への期待
 
@@ -790,7 +826,7 @@ MapConductor 1.5.0 は 1.3.1 とソース互換でビルドが通りましたが
 |---:|---|---|
 | 5 | ダーク系スタイル標準搭載 + `{s}` 展開 | ダーク 0 件、`{s}` 404 |
 | 6 | クリック配送の統一（自動登録・生タップ位置・穴の分類） | `processClick()` 手動、`event.clicked` は最近点 |
-| 7 | プロバイダ切替の統一コンポーネント + Preview 用 Fake State | 25 画面が手書き、`@Preview` 0 件 |
+| 7 | プロバイダ切替の統一コンポーネント + Preview 用 Fake State | 25 画面が手書き、Preview 用の標準コンポーネントは無い（#38 でアプリ側ラッパーを実装） |
 | 8 | インライン版と State 版の API パリティ | `clickable` 無し、既定値が違う |
 
 ## P2（自作可能だが全員が同じ自作を繰り返す）
