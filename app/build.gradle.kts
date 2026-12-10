@@ -3,6 +3,23 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Google Maps の API キーはコミットせず、Gradle プロパティ / 環境変数 / local.properties から注入する。
+// 未設定なら空文字のままビルドし、アプリは Google Maps を描画せずガイド表示へフォールバックする。
+val googleMapsApiKey: String = providers.gradleProperty("GOOGLE_MAPS_API_KEY")
+    .orElse(providers.environmentVariable("GOOGLE_MAPS_API_KEY"))
+    .orElse(
+        providers.provider {
+            val localProperties = rootProject.file("local.properties")
+            if (!localProperties.exists()) return@provider ""
+            localProperties.readLines()
+                .firstOrNull { it.startsWith("GOOGLE_MAPS_API_KEY=") }
+                ?.substringAfter("=")
+                ?.trim()
+                .orEmpty()
+        },
+    )
+    .getOrElse("")
+
 android {
     namespace = "com.example.mapconductorprc"
     compileSdk = 37
@@ -15,6 +32,7 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["googleMapsApiKey"] = googleMapsApiKey
     }
 
     buildTypes {
@@ -55,6 +73,8 @@ dependencies {
 
     implementation(libs.openmobilemaps.mapscore)
     implementation(libs.mapconductor.openmobilemaps)
+    implementation(libs.mapconductor.googlemaps)
+    implementation(libs.play.services.maps)
     implementation(libs.mapconductor.heatmap)
 
     implementation(libs.play.services.location)
