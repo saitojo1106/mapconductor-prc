@@ -32,13 +32,16 @@ import com.example.mapconductorprc.demos.CustomIconsScreen
 import com.example.mapconductorprc.demos.DisasterMapScreen
 import com.example.mapconductorprc.demos.DragAndTrackScreen
 import com.example.mapconductorprc.demos.EdgeCaseStressScreen
+import com.example.mapconductorprc.demos.Esp32SensorHeatmapScreen
 import com.example.mapconductorprc.demos.GeoJsonScreen
 import com.example.mapconductorprc.demos.GroundRasterScreen
 import com.example.mapconductorprc.demos.HeatmapScreen
 import com.example.mapconductorprc.demos.InfoBubbleScreen
+import com.example.mapconductorprc.demos.LoraMeshMapScreen
 import com.example.mapconductorprc.demos.MapStyleDarkModeScreen
 import com.example.mapconductorprc.demos.MarkerClusteringScreen
 import com.example.mapconductorprc.demos.MeasureToolScreen
+import com.example.mapconductorprc.demos.NmeaCycleComputerScreen
 import com.example.mapconductorprc.demos.OfflineCacheScreen
 import com.example.mapconductorprc.demos.OsrmRoutingScreen
 import com.example.mapconductorprc.demos.PhotoMapScreen
@@ -50,6 +53,8 @@ import com.example.mapconductorprc.demos.ProviderComparisonScreen
 import com.example.mapconductorprc.demos.RecompositionOptScreen
 import com.example.mapconductorprc.demos.ResponsiveLayoutScreen
 import com.example.mapconductorprc.demos.SpotSearchSheetScreen
+import com.example.mapconductorprc.demos.StackChanNavScreen
+import com.example.mapconductorprc.demos.StackChanWalkScreen
 import com.example.mapconductorprc.demos.ThreeProvidersScreen
 import com.example.mapconductorprc.demos.TiltCompassScreen
 import com.example.mapconductorprc.demos.UdfArchitectureScreen
@@ -259,6 +264,36 @@ private val demos: List<DemoEntry> = listOf(
         title = "Accessible Map (アクセシビリティ)",
         description = "TalkBack向け代替リスト、高コントラスト配色、ボタンでのパン・ズーム操作、SDK切替",
         content = { AccessibleMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "stackchan-walk",
+        title = "Stack-chan Walk (BLEテレメトリ歩行)",
+        description = "Stack-chan から受信した歩行テレメトリを表情・姿勢・足跡として地図上に追従表示、SDK切替",
+        content = { StackChanWalkScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "stackchan-nav",
+        title = "Stack-chan Nav (誘導JSON送信)",
+        description = "目的地への誘導JSONをStack-chanへ送信し、方位・距離・ACKの往復を確認、SDK切替",
+        content = { StackChanNavScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "esp32-sensor-heatmap",
+        title = "ESP32 Sensor Heatmap (BLEセンサーヒートマップ)",
+        description = "ESP32のBLEセンサー値をバイナリ/JSONで受信し、温度・湿度等のリアルタイムヒートマップを表示、SDK切替",
+        content = { Esp32SensorHeatmapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "nmea-cycle-computer",
+        title = "NMEA Cycle Computer (GNSSサイクルコンピュータ)",
+        description = "NMEA(RMC/GGA)を周期受信して速度・距離・方位を算出し、走行軌跡と計器表示を更新、SDK切替",
+        content = { NmeaCycleComputerScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "lora-mesh-map",
+        title = "LoRa Mesh Map (Meshtasticメッシュ地図)",
+        description = "LoRa/Meshtasticの受信パケットからノード状態とメッシュリンクを地図上に表示、SDK切替",
+        content = { LoraMeshMapScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
