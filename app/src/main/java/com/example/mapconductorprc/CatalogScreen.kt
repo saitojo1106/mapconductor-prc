@@ -22,24 +22,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.mapconductorprc.demos.AccessibleMapScreen
 import com.example.mapconductorprc.demos.AnimatedMarkerScreen
 import com.example.mapconductorprc.demos.BulkMarkersScreen
 import com.example.mapconductorprc.demos.CameraEventsScreen
 import com.example.mapconductorprc.demos.CircleGeofenceScreen
 import com.example.mapconductorprc.demos.CurrentLocationScreen
 import com.example.mapconductorprc.demos.CustomIconsScreen
+import com.example.mapconductorprc.demos.DisasterMapScreen
 import com.example.mapconductorprc.demos.DragAndTrackScreen
+import com.example.mapconductorprc.demos.EdgeCaseStressScreen
 import com.example.mapconductorprc.demos.GeoJsonScreen
 import com.example.mapconductorprc.demos.GroundRasterScreen
 import com.example.mapconductorprc.demos.HeatmapScreen
 import com.example.mapconductorprc.demos.InfoBubbleScreen
 import com.example.mapconductorprc.demos.MapStyleDarkModeScreen
 import com.example.mapconductorprc.demos.MarkerClusteringScreen
+import com.example.mapconductorprc.demos.MeasureToolScreen
+import com.example.mapconductorprc.demos.OfflineCacheScreen
 import com.example.mapconductorprc.demos.OsrmRoutingScreen
+import com.example.mapconductorprc.demos.PhotoMapScreen
 import com.example.mapconductorprc.demos.PolygonHolesScreen
 import com.example.mapconductorprc.demos.PolylineAdvancedScreen
+import com.example.mapconductorprc.demos.PreviewSafeMapScreen
 import com.example.mapconductorprc.demos.ProjectionOverlayScreen
+import com.example.mapconductorprc.demos.ProviderComparisonScreen
+import com.example.mapconductorprc.demos.RecompositionOptScreen
+import com.example.mapconductorprc.demos.ResponsiveLayoutScreen
 import com.example.mapconductorprc.demos.SpotSearchSheetScreen
+import com.example.mapconductorprc.demos.ThreeProvidersScreen
+import com.example.mapconductorprc.demos.TiltCompassScreen
+import com.example.mapconductorprc.demos.UdfArchitectureScreen
 
 /**
  * デモ画面1件分の登録エントリ。
@@ -168,6 +181,84 @@ private val demos: List<DemoEntry> = listOf(
         title = "Spot Search Sheet (スポット検索 BottomSheet)",
         description = "BottomSheet・カルーセル・地図マーカーを双方向に連動させたスポット検索 UI",
         content = { SpotSearchSheetScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "offline-cache",
+        title = "Offline Cache (タイルキャッシュ検証)",
+        description = "接続OFFで既閲覧/未閲覧エリアの挙動を比較し、キャッシュ容量・ズーム別のヒットを確認",
+        content = { OfflineCacheScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "tilt-compass",
+        title = "Tilt & Compass (チルト・ベアリング)",
+        description = "チルト0〜60°・ベアリング0〜360°の操作、連動コンパス、2D/3Dプリセット、SDK切替",
+        content = { TiltCompassScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "measure-tool",
+        title = "Measure Tool (距離・面積計測)",
+        description = "タップで頂点を置いて距離・面積を計測、区間表示とUndo・クリア、SDK切替",
+        content = { MeasureToolScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "disaster-map",
+        title = "Disaster Map (防災マップ)",
+        description = "避難所・AED等をカテゴリ絞り込みし、基準地点から最寄り避難先と誘導線を表示",
+        content = { DisasterMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "photo-map",
+        title = "Photo Map (Exifフォトマップ)",
+        description = "Exif GPSを十進座標へ変換して写真を地図に配置、撮影タイムライン順に閲覧",
+        content = { PhotoMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "provider-comparison",
+        title = "Provider Comparison (AAR/.so実測比較)",
+        description = "MapLibreとOMMのAAR・ネイティブ.soサイズ、Capability宣言、API挙動差を比較",
+        content = { ProviderComparisonScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "recomposition-opt",
+        title = "Recomposition Opt (再コンポーズ最適化)",
+        description = "Bad/Goodのスコープ設計を切り替え、各スコープの再コンポーズ回数をリアルタイム表示",
+        content = { RecompositionOptScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "udf-architecture",
+        title = "UDF Architecture (ViewModel + StateFlow)",
+        description = "ViewModel + StateFlow の UDF/MVI 構成でフィルタ・選択・カメラ要求を管理",
+        content = { UdfArchitectureScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "edge-case-stress",
+        title = "Edge Case Stress (エッジケース検証)",
+        description = "連続SDK切替・大量オーバーレイ着脱・ヒープ表示・±180°/極付近ジャンプを一括検証",
+        content = { EdgeCaseStressScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "three-providers",
+        title = "Three Providers (3プロバイダ切替)",
+        description = "MapLibre / OMM / Google Maps の切替とカメラ引き継ぎ、キー未設定時の安全フォールバック",
+        content = { ThreeProvidersScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "responsive-layout",
+        title = "Responsive Layout (600dp 2ペイン)",
+        description = "画面幅600dpで1ペイン/2ペインを自動切替、大画面プレビュートグル付き",
+        content = { ResponsiveLayoutScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "preview-safe-map",
+        title = "Preview Safe Map (@Preview安全化)",
+        description = "LocalInspectionMode時はネイティブMapViewを生成せずプレースホルダを表示",
+        content = { PreviewSafeMapScreen(modifier = Modifier.fillMaxSize()) },
+    ),
+    DemoEntry(
+        id = "accessible-map",
+        title = "Accessible Map (アクセシビリティ)",
+        description = "TalkBack向け代替リスト、高コントラスト配色、ボタンでのパン・ズーム操作、SDK切替",
+        content = { AccessibleMapScreen(modifier = Modifier.fillMaxSize()) },
     ),
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
