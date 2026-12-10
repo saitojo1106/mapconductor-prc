@@ -298,9 +298,22 @@ private val demos: List<DemoEntry> = listOf(
     // 例: DemoEntry("foo", "Foo デモ", "説明", { FooScreen() }),
 )
 
+/** 登録済みデモの ID 一覧。ディープリンク検証や自動化ツールから参照する。 */
+fun demoIds(): List<String> = demos.map { it.id }
+
+/**
+ * Intent の demo extra を初期表示するデモ ID に解決する。
+ * 未知の ID や未指定の場合は null（カタログ一覧を表示）。
+ */
+fun resolveInitialDemoId(initialDemoId: String?): String? =
+    demos.firstOrNull { it.id == initialDemoId }?.id
+
 @Composable
-fun CatalogScreen(modifier: Modifier = Modifier) {
-    var selectedId by remember { mutableStateOf<String?>(null) }
+fun CatalogScreen(
+    modifier: Modifier = Modifier,
+    initialDemoId: String? = null,
+) {
+    var selectedId by remember(initialDemoId) { mutableStateOf(resolveInitialDemoId(initialDemoId)) }
     val selected = demos.firstOrNull { it.id == selectedId }
 
     if (selected != null) {
