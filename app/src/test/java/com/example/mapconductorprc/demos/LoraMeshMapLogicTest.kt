@@ -77,6 +77,18 @@ class LoraMeshMapLogicTest {
     }
 
     @Test
+    fun rejectsNonFiniteStringNumbers() {
+        val badPosition = """{"nodeId":"!a","latitude":"Infinity","longitude":137.0}"""
+        assertTrue(parseLoraPackets(badPosition).isEmpty())
+
+        val badSnr = """
+            {"nodeId":"!a","latitude":36.0,"longitude":137.0,"rssi":-90,"snr":"Infinity"}
+        """.trimIndent()
+        val packet = parseLoraPackets(badSnr).single()
+        assertNull(packet.snrDb)
+    }
+
+    @Test
     fun usesFallbackTimestampWhenPacketHasNoTime() {
         val json = """{"nodeId":"!abc","latitude":36.0,"longitude":137.0}"""
         val packet = parseLoraPackets(json, fallbackTimestampSeconds = 1_700_000_000L).single()

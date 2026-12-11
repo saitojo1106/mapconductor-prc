@@ -53,12 +53,12 @@ internal fun dmsToDecimalDegrees(
 private fun parseRationalToken(token: String): Double? {
     val trimmed = token.trim()
     if (trimmed.isEmpty()) return null
-    if (!trimmed.contains('/')) return trimmed.toDoubleOrNull()
+    if (!trimmed.contains('/')) return trimmed.toDoubleOrNull()?.takeIf { it.isFinite() }
     val parts = trimmed.split('/')
     if (parts.size != 2) return null
     val numerator = parts[0].toDoubleOrNull() ?: return null
     val denominator = parts[1].toDoubleOrNull() ?: return null
-    if (denominator == 0.0 || !denominator.isFinite()) return null
+    if (!numerator.isFinite() || !denominator.isFinite() || denominator == 0.0) return null
     return numerator / denominator
 }
 
@@ -93,6 +93,7 @@ private fun parseCoordinate(
     val numbers = tokenizeExifCoordinate(value) ?: return null
     // 1要素だけなら十進度とみなす（"35.6812" 形式）。
     if (numbers.size == 1) {
+        if (!numbers[0].isFinite()) return null
         val decimal = abs(numbers[0])
         val maxDegrees = if (positiveRef == 'N') 90.0 else 180.0
         if (decimal > maxDegrees) return null

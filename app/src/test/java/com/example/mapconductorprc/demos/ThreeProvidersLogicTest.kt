@@ -148,6 +148,32 @@ class ThreeProvidersLogicTest {
     }
 
     @Test
+    fun handoffSanitizesNonFiniteCameraAndWrapsLongitude() {
+        val handoff = cameraHandoff(
+            ThreeProvider.MAPLIBRE,
+            ThreeProvider.MAPLIBRE,
+            CameraSnapshot(
+                latitude = Double.NaN,
+                longitude = 190.0,
+                zoom = Double.NaN,
+                tilt = Double.NaN,
+                bearing = Double.NaN,
+            ),
+        )
+
+        assertEquals(0.0, handoff.after.latitude, 0.000001)
+        assertEquals(-170.0, handoff.after.longitude, 0.000001)
+        assertEquals(0.0, handoff.after.zoom, 0.000001)
+        assertEquals(0.0, handoff.after.tilt, 0.000001)
+        assertEquals(0.0, handoff.after.bearing, 0.000001)
+        assertTrue(handoff.adjustments.any { it.contains("緯度") })
+        assertTrue(handoff.adjustments.any { it.contains("経度") })
+        assertTrue(handoff.adjustments.any { it.contains("ズーム") })
+        assertTrue(handoff.adjustments.any { it.contains("チルト") })
+        assertEquals(0.0, normalizeBearingTo360(Double.NaN), 0.000001)
+    }
+
+    @Test
     fun normalizesBearingIntoZeroToThreeSixty() {
         assertEquals(0.0, normalizeBearingTo360(0.0), 0.000001)
         assertEquals(350.0, normalizeBearingTo360(-10.0), 0.000001)

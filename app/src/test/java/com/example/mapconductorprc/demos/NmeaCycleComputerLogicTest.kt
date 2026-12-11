@@ -139,12 +139,51 @@ class NmeaCycleComputerLogicTest {
     }
 
     @Test
+    fun rejectsNonFiniteOptionalFields() {
+        val gga = parseNmeaSentence(
+            nmeaSentenceWithChecksum(
+                "GPGGA,123519,4807.038,N,01131.000,E,1,08,NaN,NaN,M,NaN,M,,",
+            ),
+        ) as NmeaSentence.Gga
+        assertNull(gga.hdop)
+        assertNull(gga.altitudeMeters)
+        assertNull(gga.geoidSeparationMeters)
+
+        val rmc = parseNmeaSentence(
+            nmeaSentenceWithChecksum(
+                "GPRMC,123519,A,4807.038,N,01131.000,E,NaN,NaN,230394,NaN,W",
+            ),
+        ) as NmeaSentence.Rmc
+        assertNull(rmc.speedKnots)
+        assertNull(rmc.courseDegrees)
+        assertNull(rmc.magneticVariationDegrees)
+    }
+
+    @Test
+    fun negativeSpeedIsRejected() {
+        val rmc = parseNmeaSentence(
+            nmeaSentenceWithChecksum(
+                "GPRMC,123519,A,4807.038,N,01131.000,E,-2.5,084.4,230394,003.1,W",
+            ),
+        ) as NmeaSentence.Rmc
+        assertNull(rmc.speedKnots)
+    }
+
+    @Test
     fun computesDistanceAndBearing() {
         val tokyo = NmeaLocation(35.6812, 139.7671)
         val north = NmeaLocation(35.6912, 139.7671)
         assertEquals(1_111.95, nmeaDistanceMeters(tokyo, north), 5.0)
         assertEquals(0.0, nmeaInitialBearing(tokyo, north), 1e-6)
         assertEquals(90.0, nmeaInitialBearing(tokyo, NmeaLocation(35.6812, 139.7771)), 0.05)
+    }
+
+    @Test
+    fun distanceStaysFiniteForAntipodalPoints() {
+        val distance = nmeaDistanceMeters(NmeaLocation(0.0, 0.0), NmeaLocation(0.0, 180.0))
+
+        assertTrue(distance.isFinite())
+        assertEquals(Math.PI * 6_371_000.0, distance, 1.0)
     }
 
     @Test

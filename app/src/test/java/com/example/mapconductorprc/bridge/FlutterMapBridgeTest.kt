@@ -288,6 +288,20 @@ class FlutterMapBridgeTest {
     }
 
     @Test
+    fun markersRejectNonStringTitle() {
+        assertProtocolError {
+            FlutterMapBridgeProtocol.commandFromMethodChannel(
+                "setMarkers",
+                mapOf(
+                    "markers" to listOf(
+                        mapOf("id" to "a", "latitude" to 35.0, "longitude" to 139.0, "title" to 42),
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test
     fun initialSnapshotUsesDefaultTokyoCameraAndMapLibre() {
         val bridge = FlutterMapBridge()
 
@@ -389,6 +403,28 @@ class FlutterMapBridgeTest {
 
         assertEquals(idleCamera, bridge.camera)
         assertEquals(listOf(BridgeEvent.CameraIdle(idleCamera)), bridge.drainEvents())
+        assertTrue(bridge.drainEvents().isEmpty())
+    }
+
+    @Test
+    fun pendingEventQueueDropsOldestWhenConsumerStalls() {
+        val bridge = FlutterMapBridge()
+        val total = BRIDGE_MAX_PENDING_EVENTS + 5
+
+        repeat(total) { index ->
+            bridge.notifyCameraIdle(
+                BridgeCameraPosition(
+                    latitude = (index % 80).toDouble(),
+                    longitude = 139.0,
+                    zoom = 10.0,
+                ),
+            )
+        }
+
+        val events = bridge.drainEvents()
+        assertEquals(BRIDGE_MAX_PENDING_EVENTS, events.size)
+        val first = events.first() as BridgeEvent.CameraIdle
+        assertEquals((total - BRIDGE_MAX_PENDING_EVENTS).toDouble(), first.camera.latitude, 0.0)
         assertTrue(bridge.drainEvents().isEmpty())
     }
 

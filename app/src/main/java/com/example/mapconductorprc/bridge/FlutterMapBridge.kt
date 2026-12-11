@@ -8,6 +8,10 @@ package com.example.mapconductorprc.bridge
 
 internal class BridgeProtocolException(message: String) : IllegalArgumentException(message)
 
+// イベントキューは画面側が毎フレーム drain する想定。消費が止まっても
+// 無限に伸びないよう上限を設ける。
+internal const val BRIDGE_MAX_PENDING_EVENTS = 64
+
 internal enum class BridgeProvider(val wireName: String) {
     MAPLIBRE("maplibre"),
     OPEN_MOBILE_MAPS("openMobileMaps"),
@@ -238,15 +242,16 @@ internal object FlutterMapBridgeProtocol {
             if (id.isBlank()) {
                 throw BridgeProtocolException("markers[$index] requires a non-blank 'id'")
             }
-            val title = marker["title"]
-            if (title != null && title !is String) {
-                throw BridgeProtocolException("markers[$index].title must be a string")
+            val title = when (val rawTitle = marker["title"]) {
+                null -> null
+                is String -> rawTitle
+                else -> throw BridgeProtocolException("markers[$index].title must be a string")
             }
             BridgeMarker(
                 id = id,
                 latitude = parseLatitude(marker["latitude"], "markers[$index].latitude"),
                 longitude = parseLongitude(marker["longitude"], "markers[$index].longitude"),
-                title = title as String?,
+                title = title,
             )
         }
     }
@@ -384,22 +389,15 @@ internal class FlutterMapBridge(
     }
 
     fun applyMoveCamera(move: BridgeMoveCamera) {
-        FlutterMapBridgeProtocol.requireValidCamera(
-            BridgeCameraPosition(
-                latitude = move.latitude,
-                longitude = move.longitude,
-                zoom = move.zoom ?: camera.zoom,
-                bearing = move.bearing ?: camera.bearing,
-                tilt = move.tilt ?: camera.tilt,
-            ),
-        )
-        camera = BridgeCameraPosition(
+        val next = BridgeCameraPosition(
             latitude = move.latitude,
             longitude = move.longitude,
             zoom = move.zoom ?: camera.zoom,
             bearing = move.bearing ?: camera.bearing,
             tilt = move.tilt ?: camera.tilt,
         )
+        FlutterMapBridgeProtocol.requireValidCamera(next)
+        camera = next
     }
 
     // setMarkers は全置き換え。重複 ID は最後のものを採用し、消えた選択は解除する。
@@ -422,7 +420,7 @@ internal class FlutterMapBridge(
     fun notifyMarkerClicked(markerId: String): Boolean {
         val marker = markers.firstOrNull { it.id == markerId } ?: return false
         selectedMarkerId = marker.id
-        pendingEvents.addLast(
+        enqueueEvent(
             BridgeEvent.MarkerClick(
                 markerId = marker.id,
                 latitude = marker.latitude,
@@ -435,7 +433,16 @@ internal class FlutterMapBridge(
     fun notifyCameraIdle(newCamera: BridgeCameraPosition) {
         FlutterMapBridgeProtocol.requireValidCamera(newCamera)
         camera = newCamera
-        pendingEvents.addLast(BridgeEvent.CameraIdle(newCamera))
+        enqueueEvent(BridgeEvent.CameraIdle(newCamera))
+    }
+
+    // 消費側が停止したままイベントが積み上がるとメモリを圧迫するため、
+    // 上限を超えた分は古いものから捨てる。
+    private fun enqueueEvent(event: BridgeEvent) {
+        if (pendingEvents.size >= BRIDGE_MAX_PENDING_EVENTS) {
+            pendingEvents.removeFirst()
+        }
+        pendingEvents.addLast(event)
     }
 
     fun drainEvents(): List<BridgeEvent> {

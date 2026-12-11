@@ -344,7 +344,7 @@ private fun loraNumber(map: Map<*, *>, vararg keys: String): Double? {
     keys.forEach { key ->
         when (val value = map[key]) {
             is Number -> if (value.toDouble().isFinite()) return value.toDouble()
-            is String -> value.trim().toDoubleOrNull()?.let { return it }
+            is String -> value.trim().toDoubleOrNull()?.takeIf { it.isFinite() }?.let { return it }
         }
     }
     return null

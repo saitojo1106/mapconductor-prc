@@ -30,6 +30,7 @@ object MapConductorJniFacade {
     private const val MAX_GRID_COLUMNS = 512
 
     private const val NUMBER_PATTERN = "-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?"
+    private val NUMBER_REGEX = Regex(NUMBER_PATTERN)
     private val LATITUDE_PATTERN = Regex("\"(?:latitude|lat)\"\\s*:\\s*($NUMBER_PATTERN)")
     private val LONGITUDE_PATTERN = Regex("\"(?:longitude|lng|lon)\"\\s*:\\s*($NUMBER_PATTERN)")
 
@@ -261,12 +262,22 @@ object MapConductorJniFacade {
     }
 
     private fun coordinatesFromPairs(json: String): DoubleArray {
-        val numbers = Regex(NUMBER_PATTERN).findAll(json)
+        val numbers = NUMBER_REGEX.findAll(json)
             .mapNotNull { it.value.toDoubleOrNull() }
             .filter { it.isFinite() }
             .toList()
-        val pairCount = numbers.size / COORDINATE_STRIDE
-        return DoubleArray(pairCount * COORDINATE_STRIDE) { numbers[it] }
+        val result = ArrayList<Double>(numbers.size)
+        var index = 0
+        while (index + 1 < numbers.size) {
+            val latitude = numbers[index]
+            val longitude = numbers[index + 1]
+            if (isFiniteCoordinate(latitude, longitude)) {
+                result.add(latitude)
+                result.add(longitude)
+            }
+            index += COORDINATE_STRIDE
+        }
+        return result.toDoubleArray()
     }
 
     // 偶数長だけを有効な (lat, lon) として取り出し、非有限値の組は捨てる。

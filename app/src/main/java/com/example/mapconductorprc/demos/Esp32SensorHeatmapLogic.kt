@@ -434,6 +434,16 @@ internal fun esp32NormalizeBearing(bearing: Double): Double {
     return if (modulo < 0.0) modulo + 360.0 else modulo
 }
 
+internal fun esp32NormalizeLongitude(longitude: Double): Double {
+    if (!longitude.isFinite()) return 0.0
+    val modulo = longitude % 360.0
+    return when {
+        modulo > 180.0 -> modulo - 360.0
+        modulo < -180.0 -> modulo + 360.0
+        else -> modulo
+    }
+}
+
 internal fun esp32CameraHandoff(
     from: Esp32MapProvider,
     to: Esp32MapProvider,
@@ -444,7 +454,7 @@ internal fun esp32CameraHandoff(
     } else {
         0.0
     }
-    val longitude = if (camera.longitude.isFinite()) camera.longitude else 0.0
+    val longitude = esp32NormalizeLongitude(camera.longitude)
     val zoom = if (camera.zoom.isFinite()) {
         camera.zoom.coerceIn(0.0, to.maxZoom)
     } else {
@@ -467,6 +477,7 @@ internal fun esp32CameraHandoff(
 
     val adjustments = buildList {
         if (latitude != camera.latitude) add("緯度を ${formatEsp32Coordinate(latitude)} に補正")
+        if (longitude != camera.longitude) add("経度を ${formatEsp32Coordinate(longitude)} に補正")
         if (zoom != camera.zoom) add("ズームを ${formatEsp32Zoom(zoom)} に補正")
         if (tilt != camera.tilt) add("チルトを ${formatEsp32Zoom(tilt)} に補正")
         if (bearing != camera.bearing) add("方位を 0〜360° に補正")

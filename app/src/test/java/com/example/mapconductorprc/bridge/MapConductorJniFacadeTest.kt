@@ -198,6 +198,17 @@ class MapConductorJniFacadeTest {
     }
 
     @Test
+    fun coordinatesFromJsonRejectsOutOfRangePairs() {
+        val json = """[[91.0,139.0],[35.0,181.0],[-90.0,180.0],[35.0,139.0]]"""
+
+        assertArrayEquals(
+            doubleArrayOf(-90.0, 180.0, 35.0, 139.0),
+            MapConductorJniFacade.coordinatesFromJson(json),
+            1e-9,
+        )
+    }
+
+    @Test
     fun coordinatesJsonRoundTripsThroughFlattenedArray() {
         val coordinates = tokyoStation + kandaStation
         val json = MapConductorJniFacade.coordinatesToJson(coordinates)

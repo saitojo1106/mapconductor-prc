@@ -438,6 +438,22 @@ class Esp32SensorHeatmapLogicTest {
     }
 
     @Test
+    fun cameraHandoffNormalizesLongitudeIntoMinus180To180() {
+        val handoff = esp32CameraHandoff(
+            from = Esp32MapProvider.MAPLIBRE,
+            to = Esp32MapProvider.MAPLIBRE,
+            camera = Esp32CameraSnapshot(35.0, 190.0, 10.0, 0.0, 0.0),
+        )
+
+        assertEquals(-170.0, handoff.after.longitude, 1e-9)
+        assertTrue(handoff.summary.contains("経度"))
+        assertEquals(180.0, esp32NormalizeLongitude(180.0), 1e-9)
+        assertEquals(-180.0, esp32NormalizeLongitude(-180.0), 1e-9)
+        assertEquals(170.0, esp32NormalizeLongitude(-190.0), 1e-9)
+        assertEquals(0.0, esp32NormalizeLongitude(0.0), 1e-9)
+    }
+
+    @Test
     fun cameraHandoffReplacesNonFiniteValues() {
         val handoff = esp32CameraHandoff(
             from = Esp32MapProvider.MAPLIBRE,

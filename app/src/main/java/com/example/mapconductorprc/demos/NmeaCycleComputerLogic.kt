@@ -187,9 +187,9 @@ private fun parseGga(raw: String, fields: List<String>): NmeaSentence? {
         position = position,
         fixQuality = fixQuality,
         satellites = fields[7].trim().toIntOrNull() ?: 0,
-        hdop = fields[8].trim().toDoubleOrNull(),
-        altitudeMeters = fields[9].trim().toDoubleOrNull(),
-        geoidSeparationMeters = fields.getOrNull(11)?.trim()?.toDoubleOrNull(),
+        hdop = fields[8].finiteDoubleOrNull(),
+        altitudeMeters = fields[9].finiteDoubleOrNull(),
+        geoidSeparationMeters = fields.getOrNull(11)?.finiteDoubleOrNull(),
     )
 }
 
@@ -201,7 +201,7 @@ private fun parseRmc(raw: String, fields: List<String>): NmeaSentence? {
     } else {
         null
     }
-    val variation = fields.getOrNull(10)?.trim()?.toDoubleOrNull()?.let { value ->
+    val variation = fields.getOrNull(10)?.finiteDoubleOrNull()?.let { value ->
         if (fields.getOrNull(11)?.trim()?.uppercase() == "W") -value else value
     }
     return NmeaSentence.Rmc(
@@ -209,12 +209,17 @@ private fun parseRmc(raw: String, fields: List<String>): NmeaSentence? {
         utcTime = fields[1].trim(),
         active = active,
         position = position,
-        speedKnots = fields[7].trim().toDoubleOrNull(),
-        courseDegrees = fields[8].trim().toDoubleOrNull()?.takeIf { it in 0.0..360.0 },
+        speedKnots = fields[7].finiteDoubleOrNull()?.takeIf { it >= 0.0 },
+        courseDegrees = fields[8].finiteDoubleOrNull()?.takeIf { it in 0.0..360.0 },
         date = fields.getOrNull(9)?.trim().orEmpty(),
         magneticVariationDegrees = variation,
     )
 }
+
+// "NaN" / "Infinity" のような数値文字列は toDoubleOrNull が通ってしまうため、
+// 有限値だけを採用する。
+private fun String.finiteDoubleOrNull(): Double? =
+    trim().toDoubleOrNull()?.takeIf { it.isFinite() }
 
 internal fun knotsToKmh(knots: Double): Double = knots * NMEA_KNOTS_TO_KMH
 
@@ -229,8 +234,8 @@ internal fun nmeaDistanceMeters(from: NmeaLocation, to: NmeaLocation): Double {
     val dLon = Math.toRadians(to.longitude - from.longitude)
     val lat1 = Math.toRadians(from.latitude)
     val lat2 = Math.toRadians(to.latitude)
-    val a = sin(dLat / 2) * sin(dLat / 2) +
-        cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)
+    val a = (sin(dLat / 2) * sin(dLat / 2) +
+        cos(lat1) * cos(lat2) * sin(dLon / 2) * sin(dLon / 2)).coerceIn(0.0, 1.0)
     return 2 * NMEA_EARTH_RADIUS_METERS * atan2(sqrt(a), sqrt(1 - a))
 }
 

@@ -213,14 +213,21 @@ internal fun cameraHandoff(
     camera: CameraSnapshot,
 ): CameraHandoff {
     val policy = cameraPolicyFor(to)
-    val zoom = camera.zoom.coerceIn(policy.minZoom, policy.maxZoom)
-    val tilt = camera.tilt.coerceIn(0.0, policy.maxTilt)
+    val latitude = camera.latitude.takeIf { it.isFinite() }
+        ?.coerceIn(MIN_LATITUDE, MAX_LATITUDE)
+        ?: 0.0
+    val longitude = normalizeCameraLongitude(camera.longitude)
+    val zoom = camera.zoom.takeIf { it.isFinite() }
+        ?.coerceIn(policy.minZoom, policy.maxZoom)
+        ?: policy.minZoom
+    val tilt = camera.tilt.takeIf { it.isFinite() }
+        ?.coerceIn(0.0, policy.maxTilt)
+        ?: 0.0
     val bearing = if (policy.preservesBearing) normalizeBearingTo360(camera.bearing) else 0.0
-    val latitude = camera.latitude.coerceIn(MIN_LATITUDE, MAX_LATITUDE)
 
     val after = CameraSnapshot(
         latitude = latitude,
-        longitude = camera.longitude,
+        longitude = longitude,
         zoom = zoom,
         tilt = tilt,
         bearing = bearing,
@@ -229,6 +236,9 @@ internal fun cameraHandoff(
     val adjustments = buildList {
         if (latitude != camera.latitude) {
             add("緯度を ${formatLatLng(camera.latitude)} → ${formatLatLng(latitude)} に補正")
+        }
+        if (longitude != camera.longitude) {
+            add("経度を ${formatLatLng(camera.longitude)} → ${formatLatLng(longitude)} に補正")
         }
         if (zoom != camera.zoom) {
             add("ズームを ${formatZoom(camera.zoom)} → ${formatZoom(zoom)} に補正")
@@ -251,8 +261,19 @@ internal fun cameraHandoff(
 }
 
 internal fun normalizeBearingTo360(bearing: Double): Double {
+    if (!bearing.isFinite()) return 0.0
     val modulo = bearing % 360.0
     return if (modulo < 0.0) modulo + 360.0 else modulo
+}
+
+internal fun normalizeCameraLongitude(longitude: Double): Double {
+    if (!longitude.isFinite()) return 0.0
+    val modulo = longitude % 360.0
+    return when {
+        modulo > 180.0 -> modulo - 360.0
+        modulo < -180.0 -> modulo + 360.0
+        else -> modulo
+    }
 }
 
 internal fun formatLatLng(value: Double): String = String.format(java.util.Locale.US, "%.5f", value)

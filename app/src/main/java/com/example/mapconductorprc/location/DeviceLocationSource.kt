@@ -95,6 +95,7 @@ class DeviceLocationSource(context: Context) {
             .build()
         val callback = object : LocationCallback() {
             override fun onLocationResult(result: LocationResult) {
+                if (!started) return
                 result.lastLocation?.let { location ->
                     onFix(location.toFix(LocationBackend.Fused))
                 }
@@ -104,10 +105,12 @@ class DeviceLocationSource(context: Context) {
         backend = LocationBackend.Fused
         try {
             fusedClient.lastLocation.addOnSuccessListener { location ->
+                if (!started) return@addOnSuccessListener
                 location?.let { onFix(it.toFix(LocationBackend.Fused)) }
             }
             fusedClient.requestLocationUpdates(request, callback, Looper.getMainLooper())
                 .addOnFailureListener { error ->
+                    if (!started) return@addOnFailureListener
                     stop()
                     onFailure(error.message ?: "FusedLocationProvider を開始できませんでした")
                 }
@@ -124,17 +127,23 @@ class DeviceLocationSource(context: Context) {
     ) {
         val manager = locationManager
         if (manager == null) {
+            started = false
             onUnavailable("$reason。LocationManager も利用できません")
             return
         }
         val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { provider -> runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false) }
         if (providers.isEmpty()) {
+            started = false
             onUnavailable("$reason。GPS / ネットワーク測位が無効です")
             return
         }
+        // Fused からのフォールバック時は stop() で started=false になっているため、
+        // ここで再び true に戻さないと二重 start を許してしまう。
+        started = true
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
+                if (!started) return
                 onFix(location.toFix(LocationBackend.Platform))
             }
         }
