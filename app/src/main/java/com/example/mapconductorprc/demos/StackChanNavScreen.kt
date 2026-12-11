@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -258,7 +259,7 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                 .navigationBarsPadding()
                 .padding(8.dp)
                 .fillMaxWidth()
-                .heightIn(max = 420.dp),
+                .heightIn(max = 380.dp),
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
             tonalElevation = 3.dp,
@@ -267,7 +268,7 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -330,7 +331,7 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                 )
 
                 Text(
-                    text = "次に送る JSON（seq = ${sentSeq + 1}）",
+                    text = "次に送る JSON（seq = ${sentSeq + 1} / モック）",
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(top = 8.dp),
                 )
@@ -347,7 +348,7 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                             fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                         ),
-                        maxLines = 6,
+                        maxLines = 4,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(8.dp),
                     )
@@ -375,8 +376,13 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                             sentSeq = nextSeq
                         },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     ) {
-                        Text("JSON 送信（モック）")
+                        Text(
+                            "JSON 送信",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -385,8 +391,13 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                         },
                         modifier = Modifier.weight(1f),
                         colors = toggleButtonColors(active = false),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     ) {
-                        Text("目的地リセット")
+                        Text(
+                            "目的地リセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
 
@@ -400,18 +411,25 @@ fun StackChanNavScreen(modifier: Modifier = Modifier) {
                         onClick = { useOpenMobileMaps = !useOpenMobileMaps },
                         modifier = Modifier.weight(1f),
                         colors = toggleButtonColors(active = false),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     ) {
                         Text(
-                            text = if (useOpenMobileMaps) "MapLibre に" else "Open Mobile Maps に",
+                            text = if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
                         )
                     }
                     Button(
                         onClick = { fitBothPoints() },
                         modifier = Modifier.weight(1f),
                         colors = toggleButtonColors(active = false),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                     ) {
-                        Text("現在地と目的地を表示", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "現在地と目的地を表示",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
 

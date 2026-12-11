@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -508,38 +509,41 @@ fun MapStyleDarkModeScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (useOpenMobileMaps) {
-                    Text(
-                        "Open Mobile Maps / ${currentOpenMobileMapsEntry.label} " +
-                            "(${currentOpenMobileMapsEntry.design.id})",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                } else {
-                    Text(
-                        "MapLibre / ${currentMapLibreEntry.label} (${currentMapLibreEntry.design.id})",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
                 Text(
-                    "テーマ: $themeMode（OS: ${if (systemInDarkTheme) "ダーク" else "ライト"}）→ " +
+                    (if (useOpenMobileMaps) "Open Mobile Maps / ${currentOpenMobileMapsEntry.label}"
+                    else "MapLibre / ${currentMapLibreEntry.label}"),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "テーマ $themeMode / " +
                         if (effectiveDark) "ダーク用オーバーレイ" else "ライト用オーバーレイ",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = STYLE_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -548,53 +552,81 @@ fun MapStyleDarkModeScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(12.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text("テーマモード（システム連動は OS のダーク設定に追従）")
+                Text(
+                    "テーマモード（OS 設定に追従）",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MapStyleThemeMode.entries.forEach { mode ->
                         Button(
                             onClick = { applyThemeMode(mode) },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = STYLE_BUTTON_PADDING,
                             colors = selectionButtonColors(themeMode == mode),
                         ) {
-                            Text(mode.label)
+                            Text(
+                                mode.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
                 Text(
                     text = "スタイル分類で絞り込み",
-                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp),
                 )
                 Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { tagFilter = null },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = STYLE_BUTTON_PADDING,
                         colors = selectionButtonColors(tagFilter == null),
                     ) {
-                        Text("すべて")
+                        Text(
+                            "すべて",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     MapStyleTag.entries.forEach { tag ->
                         Button(
                             onClick = { tagFilter = tag },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = STYLE_BUTTON_PADDING,
                             colors = selectionButtonColors(tagFilter == tag),
                         ) {
-                            Text(tag.label)
+                            Text(
+                                tag.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
                 Text(
                     text = "スタイル（${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}）",
-                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp),
                 )
                 LazyRow(
                     modifier = Modifier
@@ -627,28 +659,32 @@ fun MapStyleDarkModeScreen(modifier: Modifier = Modifier) {
                         text = "${currentOpenMobileMapsEntry.tag} / " +
                             "${if (currentOpenMobileMapsEntry.custom) "カスタム / " else ""}" +
                             "${currentOpenMobileMapsEntry.note}\n${currentOpenMobileMapsEntry.design.tileUrlTemplate}",
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 3,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 } else {
                     Text(
                         text = "${currentMapLibreEntry.tag} / " +
                             "${if (currentMapLibreEntry.custom) "カスタム / " else ""}" +
                             "${currentMapLibreEntry.note}\n${currentMapLibreEntry.design.styleJsonURL}",
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 3,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
                 Text(
-                    text = "マーカーをタップすると、その時点のテーマで吹き出し色が変わります。",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "マーカータップ時の吹き出し色もテーマに追従します",
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
     }
 }
+
+private val STYLE_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 6.dp)

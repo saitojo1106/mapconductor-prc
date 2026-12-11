@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -441,26 +442,52 @@ fun OfflineCacheScreen(modifier: Modifier = Modifier) {
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(onClick = { toggleZoom() }) {
-                        Text("ズーム: ${zoomLabel(zoom)}")
+                    Button(
+                        onClick = { toggleZoom() },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = OFFLINE_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            "ズーム: ${zoomLabel(zoom)}",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
-                    Button(onClick = { useOpenMobileMaps = !useOpenMobileMaps }) {
-                        Text(if (useOpenMobileMaps) "MapLibre に切替" else "OMM に切替")
+                    Button(
+                        onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = OFFLINE_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(
                         onClick = { toggleForcedOffline() },
                         enabled = !useOpenMobileMaps,
+                        modifier = Modifier.weight(1.3f),
+                        contentPadding = OFFLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(forcedOffline && !useOpenMobileMaps),
                     ) {
-                        Text(if (forcedOffline) "強制オフライン: ON" else "強制オフライン: OFF")
+                        Text(
+                            if (forcedOffline) "強制オフライン ON" else "強制オフライン OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -468,9 +495,15 @@ fun OfflineCacheScreen(modifier: Modifier = Modifier) {
                             probeLog = emptyList()
                             statusNote = "閲覧履歴をリセットしました（東京駅も未閲覧に戻る）"
                         },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = OFFLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(active = false),
                     ) {
-                        Text("履歴リセット")
+                        Text(
+                            "履歴リセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Text(
@@ -495,3 +528,5 @@ fun OfflineCacheScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val OFFLINE_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 8.dp)

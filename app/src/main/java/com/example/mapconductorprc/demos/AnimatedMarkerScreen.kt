@@ -1,14 +1,17 @@
 package com.example.mapconductorprc.demos
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -136,22 +139,26 @@ private fun StatusPanel(
     moveProgress: () -> Float,
     isMoving: () -> Boolean,
     pulseEnabled: () -> Boolean,
-    providerName: String,
 ) {
     Column(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("マーカーの座標: ${formatPosition(position())}")
         Text(
-            text = "標準アニメーション: ${standardAnimation()?.name ?: "なし"} / 直近のイベント: ${lastEvent()}",
+            text = "座標 ${formatPosition(position())}",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
         )
         Text(
-            text = "スムーズ移動: ${if (isMoving()) "実行中 " + String.format(Locale.US, "%.0f%%", moveProgress() * 100f) else "停止"} " +
-                "/ パルス: ${if (pulseEnabled()) "ON" else "OFF"} / プロバイダ: $providerName",
-            style = MaterialTheme.typography.bodySmall,
+            text = "標準 ${standardAnimation()?.name ?: "なし"} / 直近 ${lastEvent()}",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+        )
+        Text(
+            text = "移動 ${if (isMoving()) "実行中 " + String.format(Locale.US, "%.0f%%", moveProgress() * 100f) else "停止"} " +
+                "/ パルス ${if (pulseEnabled()) "ON" else "OFF"}",
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -354,7 +361,8 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
@@ -368,13 +376,19 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
                     moveProgress = { moveProgress },
                     isMoving = { isMoving },
                     pulseEnabled = { pulseEnabled },
-                    providerName = if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre",
                 )
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(bottom = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentPadding = ANIM_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -392,33 +406,40 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = "標準アニメーション（Drop / Bounce）と自作演出の比較",
+                    text = "標準アニメーションと自作演出の比較",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { markerState.animate(MarkerAnimation.Drop) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                     ) {
-                        Text("ドロップ")
+                        Text("ドロップ", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { markerState.animate(MarkerAnimation.Bounce) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                     ) {
-                        Text("バウンス")
+                        Text("バウンス", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { pulseEnabled = !pulseEnabled },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                         colors = selectionButtonColors(pulseEnabled),
                     ) {
-                        Text(if (pulseEnabled) "パルス ON" else "パルス OFF")
+                        Text(
+                            if (pulseEnabled) "パルス ON" else "パルス OFF",
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -427,31 +448,38 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
                             lastEvent = "標準アニメーション停止"
                         },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                         colors = selectionButtonColors(false),
                     ) {
-                        Text("アニメ停止")
+                        Text("停止", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { startSmoothMove() },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                     ) {
-                        Text(if (targetIsEnd) "東京駅→秋葉原へ移動" else "秋葉原→東京駅へ移動")
+                        Text(
+                            if (targetIsEnd) "東京駅へ移動" else "秋葉原へ移動",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { stopSmoothMove() },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                         colors = selectionButtonColors(false),
                         enabled = isMoving,
                     ) {
-                        Text("移動停止")
+                        Text("移動停止", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = {
@@ -464,27 +492,30 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
                             lastEvent = "リセット"
                         },
                         modifier = Modifier.weight(1f),
+                        contentPadding = ANIM_BUTTON_PADDING,
                         colors = selectionButtonColors(false),
                     ) {
-                        Text("リセット")
+                        Text("リセット", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(top = 6.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MoveEasing.entries.forEach { easing ->
                         Button(
                             onClick = { moveEasing = easing },
-                            modifier = Modifier.weight(1f),
+                            contentPadding = ANIM_BUTTON_PADDING,
                             colors = selectionButtonColors(moveEasing == easing),
                         ) {
                             Text(
                                 easing.label,
                                 style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -493,28 +524,31 @@ fun AnimatedMarkerScreen(modifier: Modifier = Modifier) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MOVE_DURATION_OPTIONS.forEach { (label, durationMs) ->
                         Button(
                             onClick = { moveDurationMs = durationMs },
                             modifier = Modifier.weight(1f),
+                            contentPadding = ANIM_BUTTON_PADDING,
                             colors = selectionButtonColors(moveDurationMs == durationMs),
                         ) {
-                            Text(label)
+                            Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         }
                     }
                 }
 
                 Text(
-                    text = "青い固定マーカーは初期 animation = Drop で登場します。" +
-                        "オレンジのマーカーをタップするとバウンスします。移動中でもプロバイダを切り替えられます。",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "固定マーカーは Drop で登場。オレンジをタップでバウンス。移動中もプロバイダ切替可。",
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
+                    maxLines = 2,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
     }
 }
+
+private val ANIM_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 6.dp)

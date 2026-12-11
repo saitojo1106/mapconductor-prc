@@ -3,6 +3,7 @@ package com.example.mapconductorprc.demos
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -340,15 +341,25 @@ fun LoraMeshMapScreen(modifier: Modifier = Modifier) {
                         onClick = { simulationRunning = !simulationRunning },
                         modifier = Modifier.weight(1f),
                         colors = loraToggleButtonColors(simulationRunning),
+                        contentPadding = LORA_BUTTON_PADDING,
                     ) {
-                        Text(if (simulationRunning) "一時停止" else "再開")
+                        Text(
+                            if (simulationRunning) "一時停止" else "再開",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { showMeshLinks = !showMeshLinks },
                         modifier = Modifier.weight(1f),
                         colors = loraToggleButtonColors(showMeshLinks),
+                        contentPadding = LORA_BUTTON_PADDING,
                     ) {
-                        Text(if (showMeshLinks) "リンク ON" else "リンク OFF")
+                        Text(
+                            if (showMeshLinks) "リンク ON" else "リンク OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Row(
@@ -361,22 +372,29 @@ fun LoraMeshMapScreen(modifier: Modifier = Modifier) {
                         onClick = { resetSimulation() },
                         modifier = Modifier.weight(1f),
                         colors = loraSecondaryButtonColors(),
+                        contentPadding = LORA_BUTTON_PADDING,
                     ) {
-                        Text("リセット")
+                        Text("リセット", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { fitAll() },
                         modifier = Modifier.weight(1f),
                         colors = loraSecondaryButtonColors(),
+                        contentPadding = LORA_BUTTON_PADDING,
                     ) {
-                        Text("全体を表示")
+                        Text("全体を表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { useOpenMobileMaps = !useOpenMobileMaps },
                         modifier = Modifier.weight(1f),
                         colors = loraSecondaryButtonColors(),
+                        contentPadding = LORA_BUTTON_PADDING,
                     ) {
-                        Text(if (useOpenMobileMaps) "MapLibre" else "Open Maps")
+                        Text(
+                            if (useOpenMobileMaps) "MapLibre" else "Open Maps",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
 
@@ -450,3 +468,5 @@ fun LoraMeshMapScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val LORA_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 8.dp)

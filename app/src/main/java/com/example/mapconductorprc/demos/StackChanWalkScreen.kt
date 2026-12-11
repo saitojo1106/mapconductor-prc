@@ -9,6 +9,7 @@ import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,6 +67,7 @@ private val STACK_CHAN_INITIAL_CAMERA = MapCameraPosition(
 private const val STACK_CHAN_FACE_SIZE_PX = 192
 private const val STACK_CHAN_FOLLOW_DURATION_MS = 700L
 private const val STACK_CHAN_SIMULATION_MIN_DELAY_MS = 120L
+private val STACK_CHAN_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 8.dp)
 
 private val STACK_CHAN_TRACK_COLOR = Color(0xFFFF7043)
 private val STACK_CHAN_FACE_WHITE = Color.White
@@ -507,7 +509,7 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -565,11 +567,12 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                     Button(
                         onClick = { useOpenMobileMaps = !useOpenMobileMaps },
                         modifier = Modifier.weight(1.2f),
-                        contentPadding = ButtonDefaults.ContentPadding,
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
                         Text(
-                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                            if (useOpenMobileMaps) "MapLibre" else "OMM",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
                         )
                     }
                     StackChanTransport.entries.forEach { entry ->
@@ -577,11 +580,12 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                             onClick = { transport = entry },
                             modifier = Modifier.weight(0.9f),
                             colors = stackChanToggleColors(transport == entry),
-                            contentPadding = ButtonDefaults.ContentPadding,
+                            contentPadding = STACK_CHAN_BUTTON_PADDING,
                         ) {
                             Text(
                                 if (entry == StackChanTransport.WEB_SOCKET) "WS" else entry.label,
                                 style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -592,9 +596,13 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                             isPlaying = false
                         },
                         modifier = Modifier.weight(1.4f),
-                        contentPadding = ButtonDefaults.ContentPadding,
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text("JSON 受信", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "JSON 受信",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Text(
@@ -617,7 +625,7 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Column(modifier = Modifier.padding(10.dp)) {
                 Text(
                     text = "おさんぽ: ${if (isPlaying) "再生中 ×$speed" else "停止中"}" +
                         " / 追従 ${if (followEnabled) "ON" else "OFF"}" +
@@ -633,9 +641,14 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                 ) {
                     Button(
                         onClick = { isPlaying = !isPlaying },
-                        modifier = Modifier.weight(1.2f),
+                        modifier = Modifier.weight(1.4f),
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text(if (isPlaying) "一時停止" else "おさんぽ再生")
+                        Text(
+                            if (isPlaying) "一時停止" else "おさんぽ再生",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -644,15 +657,25 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                         },
                         modifier = Modifier.weight(1f),
                         colors = stackChanToggleColors(false),
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text("1ステップ")
+                        Text(
+                            "1ステップ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { resetWalk() },
                         modifier = Modifier.weight(1f),
                         colors = stackChanToggleColors(false),
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text("リセット")
+                        Text(
+                            "リセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Row(
@@ -665,23 +688,38 @@ fun StackChanWalkScreen(modifier: Modifier = Modifier) {
                         onClick = { followEnabled = !followEnabled },
                         modifier = Modifier.weight(1f),
                         colors = stackChanToggleColors(followEnabled),
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text("追従", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "追従",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { showBubble = !showBubble },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.4f),
                         colors = stackChanToggleColors(showBubble),
+                        contentPadding = STACK_CHAN_BUTTON_PADDING,
                     ) {
-                        Text("吹き出し", style = MaterialTheme.typography.labelMedium)
+                        Text(
+                            "吹き出し",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     listOf(1, 2, 4).forEach { value ->
                         Button(
                             onClick = { speed = value },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(0.6f),
                             colors = stackChanToggleColors(speed == value),
+                            contentPadding = STACK_CHAN_BUTTON_PADDING,
                         ) {
-                            Text("×$value", style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                "×$value",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }

@@ -397,27 +397,30 @@ private fun ProviderSwitchCard(
                     Button(
                         onClick = { onStart(burst) },
                         enabled = !switchRunning,
+                        contentPadding = EDGE_BUTTON_PADDING,
                         colors = edgeProviderButtonColors(runTarget == burst && switchRunning),
                     ) {
-                        Text("${burst}回", fontSize = 12.sp)
+                        Text("${burst}回", fontSize = 12.sp, maxLines = 1)
                     }
                 }
                 Button(
                     onClick = onStop,
                     enabled = switchRunning,
+                    contentPadding = EDGE_BUTTON_PADDING,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
                     ),
                 ) {
-                    Text("停止", fontSize = 12.sp)
+                    Text("停止", fontSize = 12.sp, maxLines = 1)
                 }
                 Button(
                     onClick = onManualToggle,
                     enabled = !switchRunning,
+                    contentPadding = EDGE_BUTTON_PADDING,
                     colors = edgeProviderButtonColors(false),
                 ) {
-                    Text("手動切替", fontSize = 12.sp)
+                    Text("手動切替", fontSize = 12.sp, maxLines = 1)
                 }
             }
             Text(
@@ -762,3 +765,5 @@ fun EdgeCaseStressScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val EDGE_BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 6.dp)

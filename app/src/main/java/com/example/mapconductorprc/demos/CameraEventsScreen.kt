@@ -3,6 +3,7 @@ package com.example.mapconductorprc.demos
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -245,7 +246,7 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 // cameraPosition は Compose の MutableState 裏付けなので、読むだけで再コンポーズされる
@@ -257,23 +258,28 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                         camera.position.latitude,
                         camera.position.longitude,
                     ),
+                    style = MaterialTheme.typography.labelSmall,
                 )
                 Text(
                     String.format(
                         Locale.US,
-                        "ズーム %.2f / チルト %.1f° / ベアリング %.1f°",
+                        "ズーム %.2f / チルト %.1f° / 方位 %.1f°",
                         camera.zoom,
                         camera.tilt,
                         camera.bearing,
                     ),
+                    style = MaterialTheme.typography.labelSmall,
                 )
                 Text(
-                    "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"} / " +
-                        "追加ピン: ${tappedPins.size}件",
+                    "${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"} / " +
+                        "追加ピン ${tappedPins.size}件",
+                    style = MaterialTheme.typography.labelSmall,
                 )
                 Text(
-                    "カメライベント: 開始 ${cameraMoveStartCount}回 / 移動 ${cameraMoveCount}回 / " +
-                        "終了 ${cameraMoveEndCount}回（最終: $lastCameraEvent）",
+                    "イベント 開始${cameraMoveStartCount} / 移動${cameraMoveCount} / " +
+                        "終了${cameraMoveEndCount}（最終 $lastCameraEvent）",
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 2,
                 )
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
@@ -294,12 +300,15 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text("地図タップで青ピン、長押しで赤ピン追加。ピンをタップすると吹き出し表示")
+            Column(modifier = Modifier.padding(10.dp)) {
+                Text(
+                    "地図タップで青ピン、長押しで赤ピン追加。ピンをタップすると吹き出し表示",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
+                        .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     PRESETS.forEach { preset ->
@@ -311,15 +320,20 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                                 )
                             },
                             modifier = Modifier.weight(1f),
+                            contentPadding = CAMERA_BUTTON_PADDING,
                         ) {
-                            Text(preset.shortLabel)
+                            Text(
+                                preset.shortLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
+                        .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(
@@ -330,8 +344,9 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                             )
                         },
                         modifier = Modifier.weight(1f),
+                        contentPadding = CAMERA_BUTTON_PADDING,
                     ) {
-                        Text("Bounds フィット")
+                        Text("Bounds フィット", maxLines = 1)
                     }
                     Button(
                         onClick = {
@@ -342,21 +357,28 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                             )
                         },
                         modifier = Modifier.weight(1f),
+                        contentPadding = CAMERA_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Text("回転・傾きリセット")
+                        Text(
+                            "回転・傾きリセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
+                        .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(
+                    CameraAdjustButton(
+                        label = "チルト -10°",
+                        modifier = Modifier.weight(1f),
                         onClick = {
                             val current = activeState.cameraPosition
                             activeState.moveCameraTo(
@@ -364,11 +386,10 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                                 durationMillis = ADJUST_ANIMATION_MS,
                             )
                         },
+                    )
+                    CameraAdjustButton(
+                        label = "チルト +10°",
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text("チルト -10°")
-                    }
-                    Button(
                         onClick = {
                             val current = activeState.cameraPosition
                             activeState.moveCameraTo(
@@ -376,11 +397,17 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                                 durationMillis = ADJUST_ANIMATION_MS,
                             )
                         },
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CameraAdjustButton(
+                        label = "回転 -45°",
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text("チルト +10°")
-                    }
-                    Button(
                         onClick = {
                             val current = activeState.cameraPosition
                             activeState.moveCameraTo(
@@ -388,11 +415,10 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                                 durationMillis = ADJUST_ANIMATION_MS,
                             )
                         },
+                    )
+                    CameraAdjustButton(
+                        label = "回転 +45°",
                         modifier = Modifier.weight(1f),
-                    ) {
-                        Text("回転 -45°")
-                    }
-                    Button(
                         onClick = {
                             val current = activeState.cameraPosition
                             activeState.moveCameraTo(
@@ -400,15 +426,12 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                                 durationMillis = ADJUST_ANIMATION_MS,
                             )
                         },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Text("回転 +45°")
-                    }
+                    )
                 }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
+                        .padding(top = 6.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(
@@ -420,11 +443,32 @@ fun CameraEventsScreen(modifier: Modifier = Modifier) {
                         },
                         enabled = tappedPins.isNotEmpty(),
                         modifier = Modifier.weight(1f),
+                        contentPadding = CAMERA_BUTTON_PADDING,
                     ) {
-                        Text("追加ピンをクリア (${tappedPins.size}件)")
+                        Text(
+                            "追加ピンをクリア (${tappedPins.size}件)",
+                            maxLines = 1,
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+private val CAMERA_BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+
+@Composable
+private fun CameraAdjustButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = CAMERA_BUTTON_PADDING,
+    ) {
+        Text(label, maxLines = 1)
     }
 }
