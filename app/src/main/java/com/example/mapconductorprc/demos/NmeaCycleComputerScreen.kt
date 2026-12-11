@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -150,7 +149,7 @@ private fun NmeaHud(
             color = NMEA_HUD_BACKGROUND,
             shadowElevation = 8.dp,
         ) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "NMEA CYCLE COMPUTER",
@@ -193,8 +192,8 @@ private fun NmeaHud(
                     Text(
                         text = String.format(Locale.US, "%.1f", snapshot.speedKmh),
                         color = NMEA_ACCENT,
-                        fontSize = 64.sp,
-                        lineHeight = 64.sp,
+                        fontSize = 48.sp,
+                        lineHeight = 48.sp,
                         fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Monospace,
                     )
@@ -216,7 +215,7 @@ private fun NmeaHud(
                 }
 
                 HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(vertical = 6.dp),
                     color = Color(0xFF24323A),
                 )
 
@@ -271,7 +270,7 @@ private fun NmeaHud(
             color = NMEA_HUD_BACKGROUND,
             shadowElevation = 8.dp,
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 Text(
                     text = snapshot.lastSentence ?: "疑似 NMEA ストリーム待ち",
                     color = NMEA_HUD_SUBTLE,
@@ -290,7 +289,7 @@ private fun NmeaHud(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 6.dp)
+                        .padding(top = 4.dp)
                         .height(4.dp)
                         .background(Color(0xFF24323A), RoundedCornerShape(2.dp)),
                 ) {
@@ -305,43 +304,49 @@ private fun NmeaHud(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = onTogglePlay,
                         modifier = Modifier.weight(1.3f),
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = NMEA_ACCENT,
                             contentColor = Color(0xFF04140B),
                         ),
                     ) {
-                        Text(if (playing) "一時停止" else "疑似 GPS 再生", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (playing) "一時停止" else "GPS 再生",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = onReset,
                         modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = NMEA_HUD_PANEL,
                             contentColor = NMEA_HUD_TEXT,
                         ),
                     ) {
-                        Text("リセット", fontSize = 12.sp)
+                        Text("リセット", fontSize = 12.sp, maxLines = 1)
                     }
                     Button(
                         onClick = onToggleProvider,
                         modifier = Modifier.weight(1.2f),
-                        contentPadding = PaddingValues(vertical = 8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = NMEA_HUD_PANEL,
                             contentColor = NMEA_HUD_TEXT,
                         ),
                     ) {
                         Text(
-                            text = if (providerLabel == "MapLibre") "OMM に切替" else "MapLibre に切替",
+                            text = if (providerLabel == "MapLibre") "OMM へ" else "MapLibre へ",
                             fontSize = 12.sp,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -542,23 +547,5 @@ fun NmeaCycleComputerScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.align(Alignment.TopCenter),
         )
 
-        if (!playing && index == 0) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(16.dp),
-                shape = CircleShape,
-                color = NMEA_HUD_BACKGROUND.copy(alpha = 0.92f),
-                shadowElevation = 4.dp,
-            ) {
-                Text(
-                    text = "疑似 GPS を再生すると走行軌跡と HUD が更新されます",
-                    color = NMEA_HUD_SUBTLE,
-                    fontSize = 10.sp,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-            }
-        }
     }
 }

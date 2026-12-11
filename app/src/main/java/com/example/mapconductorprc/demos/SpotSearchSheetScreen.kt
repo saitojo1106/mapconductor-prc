@@ -569,7 +569,8 @@ fun SpotSearchSheetScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .statusBarsPadding()
-                    .padding(8.dp),
+                    .padding(8.dp)
+                    .fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                 tonalElevation = 2.dp,
@@ -580,10 +581,12 @@ fun SpotSearchSheetScreen(modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre",
                             style = MaterialTheme.typography.titleSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "マーカー ${visibleSpots.size} 件 / " +
@@ -594,14 +597,16 @@ fun SpotSearchSheetScreen(modifier: Modifier = Modifier) {
                     }
                     Button(
                         onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                         ),
                     ) {
                         Text(
-                            text = if (useOpenMobileMaps) "MapLibre へ" else "OpenMobileMaps へ",
+                            text = if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
                         )
                     }
                 }

@@ -5,7 +5,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -195,27 +199,50 @@ fun HeatmapScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     "ヒートマップ ${pointStates.size}点 / 半径 ${heatmapState.radiusPx}px / " +
                         "不透明度 ${String.format(Locale.US, "%.1f", heatmapState.opacity)} / " +
-                        "グラデーション $gradientMode / " +
-                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                        "グラデーション $gradientMode",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                 )
-                Button(
-                    onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Button(
+                        onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = HEATMAP_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .weight(1.4f)
+                            .align(Alignment.CenterVertically),
+                    )
                 }
             }
         }
@@ -224,70 +251,52 @@ fun HeatmapScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(12.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text("半径")
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                HeatmapOptionRow(label = "半径") {
                     RADIUS_OPTIONS.forEach { radius ->
-                        Button(
+                        HeatmapOptionButton(
+                            label = "${radius}px",
+                            selected = heatmapState.radiusPx == radius,
                             onClick = { heatmapState.radiusPx = radius },
-                            colors = selectionButtonColors(heatmapState.radiusPx == radius),
-                        ) {
-                            Text("${radius}px")
-                        }
+                        )
                     }
                 }
-                Text(
-                    text = "不透明度",
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                HeatmapOptionRow(label = "不透明度") {
                     OPACITY_OPTIONS.forEach { opacity ->
-                        Button(
+                        HeatmapOptionButton(
+                            label = String.format(Locale.US, "%.1f", opacity),
+                            selected = heatmapState.opacity == opacity,
                             onClick = { heatmapState.opacity = opacity },
-                            colors = selectionButtonColors(heatmapState.opacity == opacity),
-                        ) {
-                            Text(String.format(Locale.US, "%.1f", opacity))
-                        }
+                        )
                     }
                 }
-                Text(
-                    text = "グラデーション",
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                Row(
-                    modifier = Modifier.padding(top = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                HeatmapOptionRow(label = "配色") {
                     HeatmapGradientMode.entries.forEach { mode ->
-                        Button(
+                        HeatmapOptionButton(
+                            label = mode.label,
+                            selected = gradientMode == mode,
                             onClick = {
                                 gradientMode = mode
                                 heatmapState.gradient = mode.gradient
                             },
-                            colors = selectionButtonColors(gradientMode == mode),
-                        ) {
-                            Text(mode.label)
-                        }
+                        )
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("弱")
+                    Text("弱", style = MaterialTheme.typography.labelMedium)
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -299,9 +308,48 @@ fun HeatmapScreen(modifier: Modifier = Modifier) {
                                 shape = RoundedCornerShape(4.dp),
                             ),
                     )
-                    Text("強")
+                    Text("強", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
+    }
+}
+
+private val HEATMAP_BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+
+@Composable
+private fun HeatmapOptionRow(
+    label: String,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.width(56.dp),
+        )
+        content()
+    }
+}
+
+@Composable
+private fun RowScope.HeatmapOptionButton(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.weight(1f),
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+        colors = selectionButtonColors(selected),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }

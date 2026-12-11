@@ -1,14 +1,17 @@
 package com.example.mapconductorprc.demos
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -387,19 +390,21 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    "Polygon の穴あき: ${AREAS.size}エリア / " +
-                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    "穴あき ${AREAS.size}エリア / " +
+                        "${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
                     text = if (selectedArea != null) {
@@ -412,7 +417,7 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                 )
                 Text(
                     text = judgementText,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(top = 2.dp),
                 )
                 judgementPoint?.let { point ->
@@ -424,9 +429,16 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                 }
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = POLYGON_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -442,7 +454,10 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
             shadowElevation = 4.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text("ポリゴン内をタップ=選択、穴の中・エリア外のタップ=判定のみ。判定ピンをタップすると吹き出し表示")
+                Text(
+                    "ポリゴン内タップ=選択、穴の中・外=判定のみ。ピンで吹き出し表示",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -452,6 +467,7 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                     Button(
                         onClick = { showHoles = !showHoles },
                         modifier = Modifier.weight(1f),
+                        contentPadding = POLYGON_BUTTON_PADDING,
                         colors = if (showHoles) {
                             ButtonDefaults.buttonColors()
                         } else {
@@ -461,7 +477,11 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                             )
                         },
                     ) {
-                        Text(if (showHoles) "穴を表示中" else "穴を閉じる（穴なし描画）")
+                        Text(
+                            if (showHoles) "穴を表示中" else "穴を非表示",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -471,18 +491,23 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                         },
                         enabled = judgementPoint != null || selectedAreaId != null,
                         modifier = Modifier.weight(1f),
+                        contentPadding = POLYGON_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Text("判定をリセット")
+                        Text(
+                            "判定をリセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Text(
                     text = "判定テスト地点",
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 6.dp),
                 )
                 TEST_POINTS.chunked(3).forEach { rowPoints ->
                     Row(
@@ -495,8 +520,13 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                             Button(
                                 onClick = { handleMapTap(testPoint.point) },
                                 modifier = Modifier.weight(1f),
+                                contentPadding = POLYGON_BUTTON_PADDING,
                             ) {
-                                Text(testPoint.label)
+                                Text(
+                                    testPoint.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
                             }
                         }
                         repeat(3 - rowPoints.size) {
@@ -507,36 +537,39 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
                 Text(
                     text = "エリアへ移動",
                     style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 6.dp),
                 )
-                AREAS.chunked(2).forEach { rowAreas ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        rowAreas.forEach { area ->
-                            Button(
-                                onClick = {
-                                    selectedAreaId = area.id
-                                    activeState.moveCameraTo(
-                                        MapCameraPosition(position = area.focusPoint, zoom = 15.0),
-                                        durationMillis = 800L,
-                                    )
-                                },
-                                modifier = Modifier.weight(1f),
-                                colors = if (area.id == selectedAreaId) {
-                                    ButtonDefaults.buttonColors()
-                                } else {
-                                    ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
-                            ) {
-                                Text(area.name, style = MaterialTheme.typography.bodySmall)
-                            }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    AREAS.forEach { area ->
+                        Button(
+                            onClick = {
+                                selectedAreaId = area.id
+                                activeState.moveCameraTo(
+                                    MapCameraPosition(position = area.focusPoint, zoom = 15.0),
+                                    durationMillis = 800L,
+                                )
+                            },
+                            contentPadding = POLYGON_BUTTON_PADDING,
+                            colors = if (area.id == selectedAreaId) {
+                                ButtonDefaults.buttonColors()
+                            } else {
+                                ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            },
+                        ) {
+                            Text(
+                                area.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
@@ -544,3 +577,5 @@ fun PolygonHolesScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val POLYGON_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 6.dp)

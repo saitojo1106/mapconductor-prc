@@ -336,7 +336,7 @@ private fun ResponsiveControlBar(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
         tonalElevation = 2.dp,
@@ -349,32 +349,40 @@ private fun ResponsiveControlBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre",
                         style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "実幅 ${actualWidthDp}dp / ${sizeClass.label} / ${mode.label}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Button(
                     onClick = onProviderToggle,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ),
                 ) {
                     Text(
-                        text = if (useOpenMobileMaps) "MapLibre へ" else "OpenMobileMaps へ",
+                        text = if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
                         style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
                     )
                 }
             }
             Row(
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Switch(
@@ -384,7 +392,11 @@ private fun ResponsiveControlBar(
                 Text(
                     text = "大画面プレビュー（スマホでも 2 ペイン確認）",
                     style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(start = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp),
                 )
             }
         }

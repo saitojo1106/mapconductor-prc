@@ -3,11 +3,15 @@ package com.example.mapconductorprc.demos
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -262,20 +266,23 @@ fun GeoJsonScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    "GeoJSON: ${visibleFeatures.size}件表示 / 全${features.size}件" +
-                        "（点$pointCount・線$lineCount・面$polygonCount） / " +
-                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    "GeoJSON: ${visibleFeatures.size}/${features.size}件" +
+                        "（点$pointCount・線$lineCount・面$polygonCount）" +
+                        " / ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                 )
                 if (loadError != null) {
                     Text(
@@ -327,9 +334,16 @@ fun GeoJsonScreen(modifier: Modifier = Modifier) {
                 }
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = GEOJSON_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -338,64 +352,82 @@ fun GeoJsonScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(12.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Button(
                         onClick = { showPoints = !showPoints },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GEOJSON_BUTTON_PADDING,
                         colors = toggleButtonColors(showPoints),
                     ) {
-                        Text("点 ($pointCount)")
+                        Text("点 ($pointCount)", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { showLines = !showLines },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GEOJSON_BUTTON_PADDING,
                         colors = toggleButtonColors(showLines),
                     ) {
-                        Text("線 ($lineCount)")
+                        Text("線 ($lineCount)", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { showPolygons = !showPolygons },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GEOJSON_BUTTON_PADDING,
                         colors = toggleButtonColors(showPolygons),
                     ) {
-                        Text("面 ($polygonCount)")
+                        Text("面 ($polygonCount)", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
-                Column(modifier = Modifier.padding(top = 8.dp)) {
-                    Text(
-                        "線幅: ${String.format(Locale.US, "%.1f", layerState.strokeWidth)}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Slider(
-                        value = layerState.strokeWidth,
-                        onValueChange = { layerState.strokeWidth = it },
-                        valueRange = 1f..6f,
-                    )
-                    Text(
-                        "点半径: ${String.format(Locale.US, "%.1f", layerState.pointRadius)}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Slider(
-                        value = layerState.pointRadius,
-                        onValueChange = { layerState.pointRadius = it },
-                        valueRange = 4f..18f,
-                    )
-                    Text(
-                        "透明度: ${String.format(Locale.US, "%.2f", layerState.opacity)}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Slider(
-                        value = layerState.opacity,
-                        onValueChange = { layerState.opacity = it },
-                        valueRange = 0.3f..1f,
-                    )
+                Column(modifier = Modifier.padding(top = 4.dp)) {
+                    GeoJsonSliderRow(
+                        label = "線幅",
+                        value = String.format(Locale.US, "%.1f", layerState.strokeWidth),
+                    ) {
+                        Slider(
+                            value = layerState.strokeWidth,
+                            onValueChange = { layerState.strokeWidth = it },
+                            valueRange = 1f..6f,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    GeoJsonSliderRow(
+                        label = "点半径",
+                        value = String.format(Locale.US, "%.1f", layerState.pointRadius),
+                    ) {
+                        Slider(
+                            value = layerState.pointRadius,
+                            onValueChange = { layerState.pointRadius = it },
+                            valueRange = 4f..18f,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    GeoJsonSliderRow(
+                        label = "透明度",
+                        value = String.format(Locale.US, "%.2f", layerState.opacity),
+                    ) {
+                        Slider(
+                            value = layerState.opacity,
+                            onValueChange = { layerState.opacity = it },
+                            valueRange = 0.3f..1f,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Button(
@@ -405,13 +437,15 @@ fun GeoJsonScreen(modifier: Modifier = Modifier) {
                             layerState.opacity = DEFAULT_OPACITY
                             layerState.visible = true
                         },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GEOJSON_BUTTON_PADDING,
                         colors = toggleButtonColors(
                             layerState.strokeWidth == DEFAULT_STROKE_WIDTH &&
                                 layerState.pointRadius == DEFAULT_POINT_RADIUS &&
                                 layerState.opacity == DEFAULT_OPACITY,
                         ),
                     ) {
-                        Text("標準に戻す")
+                        Text("標準に戻す", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = {
@@ -421,12 +455,43 @@ fun GeoJsonScreen(modifier: Modifier = Modifier) {
                                 selectedPosition = null
                             }
                         },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GEOJSON_BUTTON_PADDING,
                         colors = toggleButtonColors(layerState.visible),
                     ) {
-                        Text(if (layerState.visible) "レイヤーを隠す" else "レイヤーを表示")
+                        Text(
+                            if (layerState.visible) "レイヤー非表示" else "レイヤー表示",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+private val GEOJSON_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 6.dp)
+
+@Composable
+private fun GeoJsonSliderRow(
+    label: String,
+    value: String,
+    slider: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            text = "$label $value",
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            modifier = Modifier.width(78.dp),
+        )
+        slider()
     }
 }

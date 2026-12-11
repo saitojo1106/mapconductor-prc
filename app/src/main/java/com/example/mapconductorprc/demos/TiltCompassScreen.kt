@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -421,8 +422,13 @@ fun TiltCompassScreen(modifier: Modifier = Modifier) {
                                 )
                             },
                             modifier = Modifier.weight(1f),
+                            contentPadding = TILT_BUTTON_PADDING,
                         ) {
-                            Text(preset.label, style = MaterialTheme.typography.labelMedium)
+                            Text(
+                                preset.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 2,
+                            )
                         }
                     }
                 }
@@ -441,27 +447,35 @@ fun TiltCompassScreen(modifier: Modifier = Modifier) {
                                 animate = true,
                             )
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.1f),
+                        contentPadding = TILT_BUTTON_PADDING,
                     ) {
-                        Text("90° 回転")
+                        Text(
+                            "90° 回転",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.3f),
+                        contentPadding = TILT_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
                         Text(
-                            if (useOpenMobileMaps) "MapLibre に" else "Open Mobile Maps に",
+                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
                         )
                     }
                     Button(
                         onClick = { use3dBuildings = !use3dBuildings },
                         enabled = !useOpenMobileMaps,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.2f),
+                        contentPadding = TILT_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -470,6 +484,7 @@ fun TiltCompassScreen(modifier: Modifier = Modifier) {
                         Text(
                             if (use3dBuildings) "3D 建物 OFF" else "3D 建物 ON",
                             style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -552,3 +567,5 @@ private fun CompassButton(
         }
     }
 }
+
+private val TILT_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 6.dp)

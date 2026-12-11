@@ -1,6 +1,8 @@
 package com.example.mapconductorprc.demos
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -323,21 +326,23 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    "Polyline ×${ROUTE_SPECS.size}ルート重ね合わせ / " +
-                        "測地線: ${if (geodesicAll) "ON" else "OFF"} / " +
-                        "タップ判定: ${if (clickableAll) "ON" else "OFF"} / " +
-                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    "Polyline ×${ROUTE_SPECS.size} / 測地線 ${if (geodesicAll) "ON" else "OFF"} / " +
+                        "タップ判定 ${if (clickableAll) "ON" else "OFF"} / " +
+                        "${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                 )
                 val spec = selectedSpec
                 if (spec != null) {
@@ -382,9 +387,16 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
                 }
                 Button(
                     onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = POLYLINE_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -410,8 +422,11 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold,
                 )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     ROUTE_SPECS.forEach { spec ->
                         Button(
@@ -423,10 +438,13 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
                                     selectedRouteId = spec.id
                                 }
                             },
+                            contentPadding = POLYLINE_BUTTON_PADDING,
                             colors = toggleButtonColors(selectedRouteId == spec.id),
                         ) {
                             Text(
                                 "${spec.shortLabel} (${formatDistance(routeDistances[spec.id] ?: 0.0)})",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -439,20 +457,22 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { setGeodesicAll(true) },
+                        contentPadding = POLYLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(geodesicAll),
                     ) {
-                        Text("測地線 ON")
+                        Text("測地線 ON", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { setGeodesicAll(false) },
+                        contentPadding = POLYLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(!geodesicAll),
                     ) {
-                        Text("直線 OFF")
+                        Text("直線 OFF", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
                 Text(
@@ -470,29 +490,32 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(top = 12.dp),
                 )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { setClickableAll(true) },
+                        contentPadding = POLYLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(clickableAll),
                     ) {
-                        Text("判定 ON")
+                        Text("判定 ON", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { setClickableAll(false) },
+                        contentPadding = POLYLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(!clickableAll),
                     ) {
-                        Text("判定 OFF")
+                        Text("判定 OFF", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = {
                             selectedRouteId = null
                             clickedPoint = null
                         },
+                        contentPadding = POLYLINE_BUTTON_PADDING,
                         colors = toggleButtonColors(selectedRouteId == null),
                     ) {
-                        Text("選択解除")
+                        Text("選択解除", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
                 Text(
@@ -506,3 +529,5 @@ fun PolylineAdvancedScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val POLYLINE_BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 6.dp)

@@ -542,16 +542,18 @@ fun InfoBubbleScreen(modifier: Modifier = Modifier) {
                     Button(
                         onClick = { switchMode(BubbleDisplayMode.SINGLE) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = INFO_BUTTON_PADDING,
                         colors = modeButtonColors(active = displayMode == BubbleDisplayMode.SINGLE),
                     ) {
-                        Text("単一表示")
+                        Text("単一表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { switchMode(BubbleDisplayMode.MULTIPLE) },
                         modifier = Modifier.weight(1f),
+                        contentPadding = INFO_BUTTON_PADDING,
                         colors = modeButtonColors(active = displayMode == BubbleDisplayMode.MULTIPLE),
                     ) {
-                        Text("複数表示")
+                        Text("複数表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
                 Row(
@@ -564,6 +566,7 @@ fun InfoBubbleScreen(modifier: Modifier = Modifier) {
                         Button(
                             onClick = { bubbleStyle = style },
                             modifier = Modifier.weight(1f),
+                            contentPadding = INFO_BUTTON_PADDING,
                             colors = modeButtonColors(active = bubbleStyle == style),
                         ) {
                             Text(
@@ -573,6 +576,7 @@ fun InfoBubbleScreen(modifier: Modifier = Modifier) {
                                     BubbleStyle.CUSTOM -> "カスタム"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                             )
                         }
                     }
@@ -590,26 +594,29 @@ fun InfoBubbleScreen(modifier: Modifier = Modifier) {
                         },
                         enabled = displayMode == BubbleDisplayMode.MULTIPLE,
                         modifier = Modifier.weight(1f),
+                        contentPadding = INFO_BUTTON_PADDING,
                     ) {
-                        Text("すべて表示")
+                        Text("すべて表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { selectedIds.clear() },
                         enabled = selectedIds.isNotEmpty(),
                         modifier = Modifier.weight(1f),
+                        contentPadding = INFO_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Text("すべて閉じる")
+                        Text("すべて閉じる", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { showAnchorBubble = !showAnchorBubble },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.2f),
+                        contentPadding = INFO_BUTTON_PADDING,
                         colors = modeButtonColors(active = showAnchorBubble),
                     ) {
-                        Text("ピンなし吹き出し")
+                        Text("ピンなし", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
             }
@@ -626,3 +633,5 @@ private fun modeButtonColors(active: Boolean) = if (active) {
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
+
+private val INFO_BUTTON_PADDING = PaddingValues(horizontal = 4.dp, vertical = 8.dp)

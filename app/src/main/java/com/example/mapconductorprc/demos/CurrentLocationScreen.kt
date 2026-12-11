@@ -7,8 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -265,6 +267,7 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
+                .fillMaxWidth()
                 .padding(8.dp),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
@@ -272,7 +275,7 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -293,68 +296,76 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
                     text = statusMessage,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                 )
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Button(onClick = { useOpenMobileMaps = !useOpenMobileMaps }) {
-                        Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
-                    }
-                }
-            }
-        }
-
-        if (!permissionGranted && !simulationEnabled) {
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(24.dp),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
-                tonalElevation = 3.dp,
-                shadowElevation = 6.dp,
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text("位置情報の権限が必要です", style = MaterialTheme.typography.titleMedium)
+                if (!permissionGranted && !simulationEnabled) {
                     Text(
-                        text = "現在地マーカーと精度円を表示するには ACCESS_FINE_LOCATION を許可してください。" +
-                            "実機やエミュレータで位置が取れない場合は疑似現在地で確認できます。",
+                        text = "現在地と精度円の表示には位置情報の許可が必要です。取れない場合は疑似現在地で試せます。",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        modifier = Modifier.padding(top = 4.dp),
                     )
-                    Button(
-                        onClick = {
-                            if (hasLocationPermission(context)) {
-                                permissionGranted = true
-                            } else {
-                                permissionLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.ACCESS_FINE_LOCATION,
-                                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                                    ),
-                                )
-                            }
-                        },
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text("位置情報を許可する")
+                        Button(
+                            onClick = {
+                                if (hasLocationPermission(context)) {
+                                    permissionGranted = true
+                                } else {
+                                    permissionLauncher.launch(
+                                        arrayOf(
+                                            Manifest.permission.ACCESS_FINE_LOCATION,
+                                            Manifest.permission.ACCESS_COARSE_LOCATION,
+                                        ),
+                                    )
+                                }
+                            },
+                            modifier = Modifier.weight(1.2f),
+                            contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
+                        ) {
+                            Text(
+                                "位置情報を許可",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                simulationEnabled = true
+                                followEnabled = true
+                                simulatedFixAt(SIMULATION_CENTER, simulationTick).let { fix ->
+                                    centerCameraOn(fix.position)
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
+                            colors = toggleButtonColors(active = false),
+                        ) {
+                            Text(
+                                "疑似で試す",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
+                        }
                     }
-                    Button(
-                        onClick = {
-                            simulationEnabled = true
-                            followEnabled = true
-                            simulatedFixAt(SIMULATION_CENTER, simulationTick).let { fix ->
-                                centerCameraOn(fix.position)
-                            }
-                        },
-                        colors = toggleButtonColors(active = false),
-                    ) {
-                        Text("疑似現在地で試す")
-                    }
+                }
+                Button(
+                    onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
+                ) {
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -373,7 +384,10 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Button(
                         onClick = {
                             followEnabled = !followEnabled
@@ -382,16 +396,28 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
                             }
                         },
                         colors = toggleButtonColors(followEnabled),
+                        modifier = Modifier.weight(1.1f),
+                        contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
                     ) {
-                        Text(if (followEnabled) "追従: ON" else "追従: OFF")
+                        Text(
+                            if (followEnabled) "追従: ON" else "追従: OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
                             followEnabled = true
                             appliedPosition?.let { position -> centerCameraOn(position) }
                         },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
                     ) {
-                        Text("現在地へ")
+                        Text(
+                            "現在地へ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -408,8 +434,14 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
                             }
                         },
                         colors = toggleButtonColors(simulationEnabled),
+                        modifier = Modifier.weight(1.1f),
+                        contentPadding = CURRENT_LOCATION_BUTTON_PADDING,
                     ) {
-                        Text(if (simulationEnabled) "疑似: ON" else "疑似: OFF")
+                        Text(
+                            if (simulationEnabled) "疑似: ON" else "疑似: OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Text(
@@ -423,3 +455,5 @@ fun CurrentLocationScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val CURRENT_LOCATION_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 8.dp)

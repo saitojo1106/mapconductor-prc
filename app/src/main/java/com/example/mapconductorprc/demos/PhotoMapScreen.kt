@@ -447,17 +447,33 @@ fun PhotoMapScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Button(onClick = { useOpenMobileMaps = !useOpenMobileMaps }) {
-                        Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Button(
+                        onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PHOTO_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { fitAllPhotos() },
                         enabled = sortedPhotos.isNotEmpty(),
+                        modifier = Modifier.weight(1f),
+                        contentPadding = PHOTO_BUTTON_PADDING,
                     ) {
-                        Text("全体を表示")
+                        Text(
+                            "全体を表示",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -517,14 +533,24 @@ fun PhotoMapScreen(modifier: Modifier = Modifier) {
                         onClick = { showTimeline = !showTimeline },
                         modifier = Modifier.weight(1f),
                         colors = photoToggleColors(showTimeline),
+                        contentPadding = PHOTO_BUTTON_PADDING,
                     ) {
-                        Text(if (showTimeline) "移動線 ON" else "移動線 OFF")
+                        Text(
+                            if (showTimeline) "移動線 ON" else "移動線 OFF",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = { photoPickerLauncher.launch("image/*") },
                         modifier = Modifier.weight(1f),
+                        contentPadding = PHOTO_BUTTON_PADDING,
                     ) {
-                        Text("写真を選ぶ")
+                        Text(
+                            "写真を選ぶ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -533,13 +559,18 @@ fun PhotoMapScreen(modifier: Modifier = Modifier) {
                             selectedPhotoId = null
                             statusMessage = "サンプル写真を表示中"
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1.4f),
+                        contentPadding = PHOTO_BUTTON_PADDING,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant,
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         ),
                     ) {
-                        Text("サンプルに戻す")
+                        Text(
+                            "サンプルに戻す",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
                 Text(
@@ -677,3 +708,5 @@ private fun PhotoCardContent(
         }
     }
 }
+
+private val PHOTO_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 8.dp)

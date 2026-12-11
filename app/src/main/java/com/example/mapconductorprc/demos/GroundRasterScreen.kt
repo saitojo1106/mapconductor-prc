@@ -10,12 +10,14 @@ import android.graphics.drawable.Drawable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
@@ -34,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mapconductor.compose.MapViewScope
 import com.mapconductor.compose.groundimage.GroundImage
@@ -319,27 +322,49 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
             shadowElevation = 4.dp,
         ) {
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     "RasterLayer: $selectedTile (${formatPercent(rasterLayerState.opacity)}) / " +
                         "GroundImage: ${if (groundImageVisible) "ON" else "OFF"} " +
-                        "(${formatPercent(groundImageState.opacity)}) / " +
-                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                        "(${formatPercent(groundImageState.opacity)})",
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
                 )
-                Button(
-                    onClick = { useOpenMobileMaps = !useOpenMobileMaps },
-                    modifier = Modifier.padding(top = 8.dp),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Button(
+                        onClick = { useOpenMobileMaps = !useOpenMobileMaps },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = GROUND_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
+                    }
+                    Text(
+                        "プロバイダ: ${if (useOpenMobileMaps) "Open Mobile Maps" else "MapLibre"}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1.6f),
+                    )
                 }
             }
         }
@@ -348,7 +373,8 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(12.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
@@ -365,8 +391,10 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
                     fontWeight = FontWeight.Bold,
                 )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     GsiTileType.entries.forEach { tile ->
                         Button(
@@ -374,26 +402,44 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
                                 selectedTile = tile
                                 rasterLayerState.source = tile.source()
                             },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = GROUND_BUTTON_PADDING,
                             colors = selectionButtonColors(tile == selectedTile),
                         ) {
-                            Text(tile.toString())
+                            Text(
+                                tile.toString(),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
-                Text(
-                    text = "不透明度: ${formatPercent(rasterLayerState.opacity)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                Slider(
-                    value = rasterLayerState.opacity,
-                    onValueChange = { rasterLayerState.opacity = it },
-                    valueRange = 0f..1f,
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "不透明度 ${formatPercent(rasterLayerState.opacity)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        modifier = Modifier.width(104.dp),
+                    )
+                    Slider(
+                        value = rasterLayerState.opacity,
+                        onValueChange = { rasterLayerState.opacity = it },
+                        valueRange = 0f..1f,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 Text(
                     text = selectedTile.template(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "出典: 地理院タイル（国土地理院）",
@@ -401,40 +447,56 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                Text(
-                    text = "GroundImage（東京駅〜皇居）",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    Text(
+                        text = "GroundImage",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f),
+                    )
                     Button(
                         onClick = { groundImageVisible = true },
+                        contentPadding = GROUND_BUTTON_PADDING,
                         colors = selectionButtonColors(groundImageVisible),
                     ) {
-                        Text("表示")
+                        Text("表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                     Button(
                         onClick = { groundImageVisible = false },
+                        contentPadding = GROUND_BUTTON_PADDING,
                         colors = selectionButtonColors(!groundImageVisible),
                     ) {
-                        Text("非表示")
+                        Text("非表示", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
-                Text(
-                    text = "不透明度: ${formatPercent(groundImageState.opacity)}",
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                Slider(
-                    value = groundImageState.opacity,
-                    onValueChange = { groundImageState.opacity = it },
-                    valueRange = 0f..1f,
-                    enabled = groundImageVisible,
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = "不透明度 ${formatPercent(groundImageState.opacity)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        modifier = Modifier.width(104.dp),
+                    )
+                    Slider(
+                        value = groundImageState.opacity,
+                        onValueChange = { groundImageState.opacity = it },
+                        valueRange = 0f..1f,
+                        enabled = groundImageVisible,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
                 groundClickMessage.value?.let { message ->
                     Text(
                         text = message,
@@ -446,3 +508,5 @@ fun GroundRasterScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val GROUND_BUTTON_PADDING = PaddingValues(horizontal = 8.dp, vertical = 6.dp)

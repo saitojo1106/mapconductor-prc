@@ -245,7 +245,6 @@ fun AccessibleMapScreen(modifier: Modifier = Modifier) {
             AccessibleTopBar(
                 useOpenMobileMaps = useOpenMobileMaps,
                 highContrast = highContrast,
-                announcement = announcement,
                 palette = palette,
                 onProviderToggle = { useOpenMobileMaps = !useOpenMobileMaps },
                 onHighContrastChange = { enabled ->
@@ -311,14 +310,13 @@ fun AccessibleMapScreen(modifier: Modifier = Modifier) {
 private fun AccessibleTopBar(
     useOpenMobileMaps: Boolean,
     highContrast: Boolean,
-    announcement: String,
     palette: AccessibleMapPalette,
     onProviderToggle: () -> Unit,
     onHighContrastChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.widthIn(min = 280.dp, max = 400.dp),
+        modifier = modifier.widthIn(max = 380.dp),
         shape = RoundedCornerShape(12.dp),
         color = Color(palette.panelBackground),
         tonalElevation = 2.dp,
@@ -343,11 +341,12 @@ private fun AccessibleTopBar(
                         containerColor = Color(palette.panelBackground),
                         contentColor = Color(palette.panelForeground),
                     ),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        text = if (useOpenMobileMaps) "MapLibre へ" else "OpenMobileMaps へ",
+                        text = if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
                         style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
                     )
                 }
             }
@@ -367,23 +366,13 @@ private fun AccessibleTopBar(
                     text = "高コントラスト（太線・色覚多様性対応）",
                     style = MaterialTheme.typography.labelMedium,
                     color = Color(palette.panelForeground),
-                    modifier = Modifier.padding(start = 8.dp),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 8.dp),
                 )
             }
-            Text(
-                text = announcement,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color(palette.mutedForeground),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .padding(top = 4.dp)
-                    .heightIn(min = 32.dp)
-                    .fillMaxWidth()
-                    .semantics {
-                        liveRegion = LiveRegionMode.Polite
-                    },
-            )
         }
     }
 }
@@ -409,27 +398,38 @@ private fun CameraControlPad(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            MapActionButton(
-                label = "＋",
-                accessibilityLabel = "地図を拡大",
-                stateText = "現在のズーム ${formatAccessibleZoom(zoom)}",
-                palette = palette,
-                onClick = onZoomIn,
-            )
-            MapActionButton(
-                label = "−",
-                accessibilityLabel = "地図を縮小",
-                stateText = "現在のズーム ${formatAccessibleZoom(zoom)}",
-                palette = palette,
-                onClick = onZoomOut,
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            MapActionButton(
-                label = "↑",
-                accessibilityLabel = "地図を上へ移動",
-                palette = palette,
-                onClick = { onPan(AccessiblePanDirection.UP) },
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MapActionButton(
+                    label = "＋",
+                    accessibilityLabel = "地図を拡大",
+                    stateText = "現在のズーム ${formatAccessibleZoom(zoom)}",
+                    palette = palette,
+                    onClick = onZoomIn,
+                )
+                MapActionButton(
+                    label = "−",
+                    accessibilityLabel = "地図を縮小",
+                    stateText = "現在のズーム ${formatAccessibleZoom(zoom)}",
+                    palette = palette,
+                    onClick = onZoomOut,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spacer(modifier = Modifier.size(44.dp))
+                MapActionButton(
+                    label = "↑",
+                    accessibilityLabel = "地図を上へ移動",
+                    palette = palette,
+                    onClick = { onPan(AccessiblePanDirection.UP) },
+                )
+                Spacer(modifier = Modifier.size(44.dp))
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -441,18 +441,18 @@ private fun CameraControlPad(
                     onClick = { onPan(AccessiblePanDirection.LEFT) },
                 )
                 MapActionButton(
+                    label = "↓",
+                    accessibilityLabel = "地図を下へ移動",
+                    palette = palette,
+                    onClick = { onPan(AccessiblePanDirection.DOWN) },
+                )
+                MapActionButton(
                     label = "→",
                     accessibilityLabel = "地図を右へ移動",
                     palette = palette,
                     onClick = { onPan(AccessiblePanDirection.RIGHT) },
                 )
             }
-            MapActionButton(
-                label = "↓",
-                accessibilityLabel = "地図を下へ移動",
-                palette = palette,
-                onClick = { onPan(AccessiblePanDirection.DOWN) },
-            )
         }
     }
 }
@@ -468,7 +468,7 @@ private fun MapActionButton(
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier
-            .size(48.dp)
+            .size(44.dp)
             .semantics {
                 contentDescription = accessibilityLabel
                 if (stateText != null) {
@@ -485,7 +485,7 @@ private fun MapActionButton(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -526,9 +526,11 @@ private fun AccessibleSpotListPanel(
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "${SPOT_SEARCH_SPOTS.size} 件 / スクリーンリーダー対応",
+                    text = "${SPOT_SEARCH_SPOTS.size} 件 / 読み上げ対応",
                     style = MaterialTheme.typography.labelMedium,
                     color = Color(palette.mutedForeground),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(

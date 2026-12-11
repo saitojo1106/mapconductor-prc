@@ -3,8 +3,10 @@ package com.example.mapconductorprc.demos
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -190,20 +192,24 @@ private fun StatusPanel(
     dragCapability: String,
 ) {
     Column(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("マーカーの座標: ${formatPosition(position())}")
         Text(
-            text = "軌跡: ${trailCount()}点 / 走行 " +
+            text = "座標 ${formatPosition(position())}",
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+        )
+        Text(
+            text = "軌跡 ${trailCount()}点 / 走行 " +
                 String.format(Locale.US, "%.0fm", travelledMeters()) +
                 " / 全長 " + String.format(Locale.US, "%.0fm", ROUTE_TOTAL_METERS),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "プロバイダ: $providerName / MarkerDrag: $dragCapability",
-            style = MaterialTheme.typography.bodySmall,
+            text = "$providerName / ドラッグ: $dragCapability",
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -355,7 +361,8 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .statusBarsPadding()
-                .padding(8.dp),
+                .padding(8.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
@@ -374,8 +381,16 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
                         isPlaying = false
                         useOpenMobileMaps = !useOpenMobileMaps
                     },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    contentPadding = DRAG_BUTTON_PADDING,
                 ) {
-                    Text(if (useOpenMobileMaps) "MapLibre に切り替え" else "Open Mobile Maps に切り替え")
+                    Text(
+                        if (useOpenMobileMaps) "MapLibre へ" else "OMM へ",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
             }
         }
@@ -384,7 +399,8 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(12.dp)
+                .fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
             tonalElevation = 2.dp,
@@ -396,14 +412,22 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Button(
                         onClick = { isPlaying = !isPlaying },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = DRAG_BUTTON_PADDING,
                         colors = selectionButtonColors(isPlaying),
                     ) {
-                        Text(if (isPlaying) "停止" else "再生")
+                        Text(
+                            if (isPlaying) "停止" else "再生",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                     Button(
                         onClick = {
@@ -418,17 +442,33 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
                                 openMobileMapsState.cameraPosition.copy(position = ROUTE.first()),
                             )
                         },
+                        modifier = Modifier.weight(1f),
+                        contentPadding = DRAG_BUTTON_PADDING,
                     ) {
-                        Text("リセット")
+                        Text(
+                            "リセット",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
-                    Button(onClick = { clearTrail() }) {
-                        Text("軌跡クリア")
+                    Button(
+                        onClick = { clearTrail() },
+                        modifier = Modifier.weight(1.2f),
+                        contentPadding = DRAG_BUTTON_PADDING,
+                    ) {
+                        Text(
+                            "軌跡クリア",
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                        )
                     }
                 }
 
                 Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     SPEED_OPTIONS.forEach { (label, speed) ->
                         Button(
@@ -436,23 +476,32 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
                                 isPlaying = false
                                 speedMps = speed
                             },
+                            modifier = Modifier.weight(1f),
+                            contentPadding = DRAG_BUTTON_PADDING,
                             colors = selectionButtonColors(speedMps == speed),
                         ) {
-                            Text("$label ${speed.toInt()}m/s")
+                            Text(
+                                "$label ${speed.toInt()}m/s",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                            )
                         }
                     }
                 }
 
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Button(
+                    onClick = { tapMoveMode = !tapMoveMode },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    contentPadding = DRAG_BUTTON_PADDING,
+                    colors = selectionButtonColors(tapMoveMode),
                 ) {
-                    Button(
-                        onClick = { tapMoveMode = !tapMoveMode },
-                        colors = selectionButtonColors(tapMoveMode),
-                    ) {
-                        Text(if (tapMoveMode) "タップ移動: ON" else "タップ移動: OFF")
-                    }
+                    Text(
+                        if (tapMoveMode) "タップ移動 ON" else "タップ移動 OFF",
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                    )
                 }
                 Text(
                     text = "長押しでマーカーをドラッグ。ドラッグ非対応のプロバイダでは" +
@@ -465,3 +514,5 @@ fun DragAndTrackScreen(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private val DRAG_BUTTON_PADDING = PaddingValues(horizontal = 6.dp, vertical = 6.dp)
