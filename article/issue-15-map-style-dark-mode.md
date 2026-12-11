@@ -16,8 +16,10 @@
 - テーマモード「システム連動／ライト固定／ダーク固定」で OS のダーク設定に追従させ、オーバーレイ（Marker / Polyline / Polygon）の色も明暗で切り替える
 - MapLibre ↔ Open Mobile Maps の切り替え（カメラ引き継ぎ付き）
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: ライト系スタイル（MapLibre / OsmBrightJa）画面全体](screenshots/issue-15-map-style-light.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-map-style-dark-mode.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![ライト系スタイル（MapLibre / OsmBrightJa）画面全体（エミュレータ撮影）](screenshots/demo-map-style-dark-mode.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/MapStyleDarkModeScreen.kt`
@@ -192,12 +194,12 @@ LaunchedEffect(useOpenMobileMaps) {
 - **スタイル切り替え中は一瞬空白が挟まります。** MapLibre 側は `setStyle` の非同期読み込みになるため、切り替え直後はタイルがそろうまで空表示になります。実機での待ち時間は記録表で確認してください
 - **手でスタイルを選ぶとシステム連動が外れます。** 選んだスタイルの明暗に合わせてモードが固定側へ移る仕様にしています。OS の設定を変えても追従させたい場合は「システム連動」ボタンを押し直します
 - **公開スタイル／公開タイルの利用条件は別確認が必要です。** CARTO の公開スタイル・タイルは帰属表示が前提です。本画面では `attributionRules` に「© CARTO」を追加していますが、本番利用可否は提供側の利用規約で確認してください
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です**（他作業との競合回避のため）。公開前の統合時にカタログへ登録してください
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `map-style-dark-mode`）。カタログ一覧から開けます。
 - **Open Mobile Maps のスクショは実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-15-map-style-light.png` — ライト系スタイル（MapLibre / OsmBrightJa）画面全体。赤系マーカー・線・面、下部パネルの分類フィルタとスタイル行
+- [x] `screenshots/demo-map-style-dark-mode.png` — ライト系スタイル（MapLibre / OsmBrightJa）画面全体。赤系マーカー・線・面、下部パネルの分類フィルタとスタイル行（エミュレータ撮影済み）
 - [ ] `screenshots/issue-15-map-style-dark.png` — ダーク固定／カスタム（CARTO Dark Matter）。琥珀マーカーと水色ポリラインの視認性
 - [ ] `screenshots/issue-15-map-style-system.png` — システム連動モードの表示（OS: ダーク → 実効ダークのステータス行）
 - [ ] `screenshots/issue-15-map-style-mono.png` — モノクロ系（MapLibre / MapTilerTonerJa）でオーバーレイだけが色を持つ見え方

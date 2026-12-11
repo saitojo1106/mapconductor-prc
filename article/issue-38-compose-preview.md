@@ -11,6 +11,10 @@ Android Studio の `@Preview` は、Composable のレイアウトをビルドせ
 
 この記事では、MapConductor 1.3.1 のデモリポジトリに `PreviewSafeMapContainer` を追加し、**`LocalInspectionMode.current` が true のときはネイティブ MapView を composition しない**プレビュー専用のプレースホルダを実装した記録をまとめます。
 
+![Preview Safe Map 画面（エミュレータ撮影）](screenshots/demo-preview-safe-map.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。`@Preview` の実画面と Open Mobile Maps 版は実機・Android Studio で確認してください。
+
 - 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/PreviewSafeMapScreen.kt`
 - ロジックテスト: `app/src/test/java/com/example/mapconductorprc/demos/PreviewSafeMapLogicTest.kt`
 - リポジトリ: https://github.com/saitojo1106/mapconductor-prc

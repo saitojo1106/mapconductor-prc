@@ -15,8 +15,10 @@
 
 今回は MapConductor 1.3.1 の `MarkerState` / `CircleState` と、Android の位置情報 API（FusedLocationProvider + LocationManager フォールバック）を組み合わせて、これを1画面にまとめました。実装は `CurrentLocationScreen.kt` です。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: 現在地マーカーと精度円・追従ONの画面](screenshots/issue-17-current-location-follow-on.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-current-location.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![現在地デモの初期表示（位置情報の権限案内と操作パネル・エミュレータ撮影）](screenshots/demo-current-location.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/CurrentLocationScreen.kt`
@@ -24,7 +26,7 @@
 純粋ロジック: `app/src/main/java/com/example/mapconductorprc/demos/CurrentLocationLogic.kt`
 
 :::note info
-このドラフトの時点で、`:app:testDebugUnitTest`（新規7件を含む全テスト）と `:app:assembleDebug` の成功までは確認済みです。実機・エミュレータでの位置取得、権限ダイアログ、スクショは未取得のため TODO プレースホルダを入れています。特に Open Mobile Maps 側は OpenGL ES 3.2 対応の実機で確認してください。
+このドラフトの時点で、`:app:testDebugUnitTest`（新規7件を含む全テスト）と `:app:assembleDebug` の成功までは確認済みです。代表スクリーンショットはヘッドレスエミュレータで撮影済みです。実機での位置取得・権限ダイアログ・OMM 表示は未取得のため、確認項目として残しています。特に Open Mobile Maps 側は OpenGL ES 3.2 対応の実機で確認してください。
 :::
 
 # できあがったもの
@@ -367,9 +369,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:assembleDebug
 | 機内モード + 疑似OFF | 測位不可メッセージ、疑似の案内 | TODO | |
 | Open Mobile Maps で表示 | 精度円が同じ半径で描画される | TODO | OpenGL ES 3.2 実機必須 |
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-17-current-location-permission.png` — 権限未許可のガイドカード
+- [x] `screenshots/demo-current-location.png` — 権限未許可のガイドカード（エミュレータ撮影済み）
 - [ ] `screenshots/issue-17-current-location-follow-on.png` — 現在地マーカー＋精度円、追従ON
 - [ ] `screenshots/issue-17-current-location-follow-off.png` — パン後の追従OFF状態
 - [ ] `screenshots/issue-17-current-location-simulation.png` — 疑似現在地で周回中

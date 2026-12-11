@@ -4,6 +4,10 @@
 >
 > 検証環境: MapConductor BOM 1.3.1 / Kotlin 2.4.10 / AGP 9.4.1 / minSdk 26 / compileSdk 37 / MapLibre 13.4.1 / Open Mobile Maps (mapscore) 4.0.0。
 
+![エッジケース検証画面（エミュレータ撮影）](screenshots/demo-edge-case-stress.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版は実機で撮影してください。
+
 ## TL;DR
 
 - 1.3.1 のプロバイダ差は「Capability の宣言有無」と「描画プリミティブ」に集中しています。**未宣言（Unknown）を非対応と読み替えると壊れます**。
@@ -95,7 +99,7 @@
 | E-37 ★ | 画面回転・プロセス復帰でカメラ・オーバーレイ・選択状態が消える。全デモ画面で `rememberSaveable` も `onSaveInstanceState` も未使用 | 設定値は `rememberSaveable`、ネイティブ MapView は `key(generation)` で作り直し、復元後にカメラを再適用する | #29（本記事） |
 | E-38 ● | `private const val EARTH_RADIUS_METERS` などのトップレベル宣言が同一パッケージで重複し、`Conflicting declarations` でビルドが落ちる | 画面ごとに一意な接頭辞を付ける（`MEASURE_...`、`EDGE_...`）。作業前に `git pull` する | #21, #22 |
 | E-39 ● | Mac のエミュレータでは OMM が OpenGL ES 3.2 要件で真っ白になる | OMM の比較スクショは実機で撮る。MapLibre だけで先に UI を確認する | #10〜#21 |
-| E-40 ● | 各デモ画面は CatalogScreen / MainActivity へ未配線のまま（他 Issue との競合回避） | 公開前にカタログへ登録する。本記事の画面も同様に未配線 | #10〜#26 |
+| E-40 ● | 各デモ画面は当時 `CatalogScreen` / `MainActivity` へ未配線だった（他 Issue との競合回避。現在は解消済み） | 追加作業なし。現在は全デモがカタログ登録済みで、デモ ID から直接開ける | #10〜#26 |
 | E-41 ● | InfoBubble のカスタム版には GeoPoint 版が無い。吹き出しが画面外に出ると描画されない | 見えないマーカーを用意してマーカー版カスタムを使う。再表示はカメラを戻す | #12 |
 
 > 41 件の内訳: 本家報告候補（★）9 件（うち E-35 はドキュメント改善も）、アプリ側回避（●）32 件。
@@ -465,11 +469,11 @@ Minimal snippet:
 ## 未検証・TODO
 
 - [ ] 実機での 41 件の再現確認（特に OMM は OpenGL ES 3.2 対応端末が必要）
-- [ ] `EdgeCaseStressScreen` のスクリーンショット（MapLibre / OMM、大量オーバーレイ、±180°、極付近）
+- [x] `EdgeCaseStressScreen` の代表スクリーンショット（MapLibre は `screenshots/demo-edge-case-stress.png`。OMM・大量オーバーレイ・±180°・極付近は実機撮影待ち）
 - [ ] 連続切替 100 回・オーバーレイ着脱 50 回のヒープ推移グラフ
 - [ ] `rememberSaveable` 対応を既存デモへ横展開する Issue の起票
 - [ ] 本家 Issue への投稿（E-01 / E-24 / E-26 / E-35 を優先）
-- [ ] CatalogScreen / MainActivity への配線（本ブランチでは競合回避のため未実施）
+- [x] CatalogScreen への配線（全デモ登録済み。`EdgeCaseStressScreen` はデモ ID `edge-case-stress`）
 
 ## まとめ
 

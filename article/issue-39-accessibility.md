@@ -17,12 +17,14 @@
 
 あわせて、WCAG 2.1 の相対輝度・コントラスト比計算と、アクセシビリティラベル生成を純粋関数に切り出し、JVM ユニットテスト 21 ケースで固定しました。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須です。 -->
-![TODO: アクセシブル地図の全景（代替リスト＋操作ボタン）](screenshots/issue-39-accessible-overview.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-accessible-map.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![アクセシブル地図の全景（代替リスト＋操作ボタン・エミュレータ撮影）](screenshots/demo-accessible-map.png)
 
-![TODO: 高コントラストモード ON（太線マーカーと Okabe-Ito 配色）](screenshots/issue-39-accessible-high-contrast.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: TalkBack のフォーカスが代替リストの行に当たっている様子](screenshots/issue-39-accessible-talkback.png)
+> 📷 未撮影（実機撮影待ち）: 高コントラストモード ON（太線マーカーと Okabe-Ito 配色） （予定ファイル: `screenshots/issue-39-accessible-high-contrast.png`）
+
+> 📷 未撮影（実機撮影待ち）: TalkBack のフォーカスが代替リストの行に当たっている様子 （予定ファイル: `screenshots/issue-39-accessible-talkback.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/AccessibleMapScreen.kt`
@@ -30,7 +32,7 @@
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/AccessibleMapLogicTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。`:app:testDebugUnitTest`（新規 21 ケースを含む全 323 件成功）と `:app:assembleDebug` の成功は確認していますが、実機での TalkBack 読み上げ・ジェスチャー・Open Mobile Maps 側の描画は未検証です。また、コンフリクト回避のため本画面は `CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` へは登録していません。
+この記事の代表スクリーンショットはヘッドレスエミュレータで撮影済みです（高コントラスト表示と TalkBack の実機カットは未撮影）。`:app:testDebugUnitTest`（新規 21 ケースを含む全 323 件成功）と `:app:assembleDebug` の成功は確認していますが、実機での TalkBack 読み上げ・ジェスチャー・Open Mobile Maps 側の描画は未検証です。本画面は `CatalogScreen` に登録済みです（デモ ID: `accessible-map`）。
 :::
 
 # 地図 UI でありがちなアクセシビリティ課題
@@ -415,7 +417,7 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 実機での確認は、次の順に進める想定です。
 
 1. **TalkBack を有効化**: 設定 → ユーザー補助 → TalkBack、または音量キー長押しのショートカット。
-2. **画面を開く**: 本画面はカタログ未登録のため、検証時は一時的にエントリを追加するか Compose Preview から起動する。
+2. **画面を開く**: カタログ一覧から「Accessible Map」を開く（デモ ID: `accessible-map`）。
 3. **上部バーをスワイプ**: 「アクセシブル地図」「OpenMobileMaps へ」「高コントラスト表示 オフ」「操作アナウンス」の順にフォーカスできるか。
 4. **代替リストを下方向へスワイプ**: 各行が「1 / 12 件。カフェ・ド・ランブル。カテゴリ カフェ。評価 4.4。緯度…。未選択」と読むか。
 5. **行をダブルタップ**: カメラが移動し、ライブリージョンが「…を選択しました。地図の中心 緯度…、ズーム…」と読むか。行の状態が「選択中」に変わるか。
@@ -429,10 +431,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 
 # 8. 制約と今後
 
-- 実機の TalkBack 読み上げ・ジェスチャーは未検証です。記事のスクリーンショットも TODO プレースホルダです。
+- 実機の TalkBack 読み上げ・ジェスチャーは未検証です。代表スクリーンショットはヘッドレスエミュレータで撮影済みで、高コントラスト表示と TalkBack のカットは実機撮影待ちです。
 - Open Mobile Maps は OpenGL ES 3.2 対応の実機が必要で、エミュレータでは描画されない場合があります。
 - 高コントラストモードはオーバーレイ（マーカー・パネル・吹き出し）が対象で、地図タイル自体の配色は切り替えていません。タイル側まで含めるなら、MapLibre のモノクロスタイル（MapTilerToner 系）との組み合わせが候補になります。
-- 本画面はコンフリクト回避のため `CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` へ未登録です。カタログ統合は別 PR で行う前提です。
 - 12 件の代替リストは固定データです。実運用では検索・カテゴリ絞り込みと組み合わせ、リストの件数変化もライブリージョンで通知する必要があります。
 
 # まとめ

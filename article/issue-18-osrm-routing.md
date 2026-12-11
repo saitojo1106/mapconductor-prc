@@ -15,8 +15,10 @@
 - **フォールバック**: 通信できないときは直線補間の概算経路を表示し、取得元とエラー理由を画面上に出す
 - MapLibre ↔ Open Mobile Maps の切り替えとカメラ位置の引き継ぎ
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。 -->
-![TODO: 東京駅→渋谷駅のルート表示（MapLibre）](screenshots/issue-18-osrm-routing-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-osrm-routing.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![東京駅→渋谷駅のルート表示（MapLibre・エミュレータ撮影）](screenshots/demo-osrm-routing.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 :::note warn
 OSRM の公開デモサーバーは「とりあえず試す」ためのものです。SLA はなく、IP 単位のレート制限や予告ない停止があり得ます。本番・業務利用では自前ホスト（または SLA のあるルーティングサービス）に切り替えてください。この記事のコードもデモ用途です。
@@ -306,7 +308,7 @@ fun handleMapClick(point: GeoPoint) {
 - **公開デモサーバーに連打しない**。`LaunchedEffect` のキーを増やしすぎると、画面の再生成や状態変化のたびにリクエストが飛びます。この画面は `requestSeq` を明示的に増やしたときだけ検索します
 - **`HttpURLConnection` は必ず `disconnect()`**。`finally` で閉じ、`inputStream` / `errorStream` も `use` で閉じます
 - **`fitBounds` は表示中の State に送る**。切り替え前の State に送っても、見えている地図は動きません
-- **この画面は `MainActivity` / `CatalogScreen` に未配線**。他作業との競合を避けるため、このブランチでは画面ファイルだけを追加しています。公開前にカタログへ登録してください
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `osrm-routing`）。カタログ一覧から開けます。
 - **Open Mobile Maps は OpenGL ES 3.2 対応の実機が必要**。Mac のエミュレータでは真っ白になることがあります
 
 # 動作確認
@@ -339,9 +341,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:assembleDebug
 - 編集していないファイル：`CatalogScreen.kt`、`MainActivity.kt`、`HelloMapScreen.kt`
 - 追加した依存：なし（既存の `core` / `compose` / `for-maplibre` / `for-openmobilemaps` と junit のみ）
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-18-osrm-routing-maplibre.png` — 東京駅→渋谷駅のルート全体（MapLibre）。白縁取り＋青線、発/着マーカー、距離・時間カード
+- [x] `screenshots/demo-osrm-routing.png` — 東京駅→渋谷駅のルート全体（MapLibre）。白縁取り＋青線、発/着マーカー、距離・時間カード（エミュレータ撮影済み）
 - [ ] `screenshots/issue-18-osrm-routing-asakusa.png` — 東京駅→浅草寺。長めの経路で Bounds フィットの余白を確認
 - [ ] `screenshots/issue-18-osrm-routing-fallback.png` — 機内モードで起動したときのフォールバック表示（赤い取得元メッセージ）
 - [ ] `screenshots/issue-18-osrm-routing-tap.png` — 地図タップで目的地を指定した直後の再検索

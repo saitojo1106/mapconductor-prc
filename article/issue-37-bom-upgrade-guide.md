@@ -15,8 +15,10 @@ MapConductor は `mapconductor-bom` を `platform()` で読み、各モジュー
 2. 1.4.0 / 1.5.0 の POM を差分で読み、アップグレード時に壊れやすいポイントを特定した結果
 3. スクラッチコピーで 1.5.0 を実際にビルド・テストした結果と、その検証を自動化するスクリプト
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください -->
-![TODO: MapLibre / OMM / Google Maps の 3 プロバイダ起動確認（未撮影）](screenshots/issue-37-bom-upgrade.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-three-providers.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![MapLibre / OMM / Google Maps の 3 プロバイダ起動確認（エミュレータ撮影）](screenshots/demo-three-providers.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 - 検証スクリプト: `scripts/check_mapconductor_bom.sh`
 - 対象: `gradle/libs.versions.toml` / `app/build.gradle.kts`

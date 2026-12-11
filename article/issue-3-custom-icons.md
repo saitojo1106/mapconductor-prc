@@ -14,8 +14,7 @@ MapConductor 1.3.1 で使えるカスタムアイコンは大きく2系統あり
 
 本記事では、このうち実際に配置した6種類を東京駅周辺の6駅に割り当てるサンプル画面 `CustomIconsScreen.kt` を作り、タップ時の吹き出し（`InfoBubble`）のスタイル変更とあわせて、プロバイダ間での見え方の違いを確かめる観点まで整理します。
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity に配線していません（他作業との競合回避のため）。
-     記事公開前に配線してスクショを取り、差し替え用 URL に置き換えてください。 -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-custom-icons.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
 
 # 結論：駅ごとに使ったアイコン
 
@@ -271,17 +270,18 @@ InfoBubble(
 Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応端末（実機）で撮る必要があります。Mac のエミュレータでは地図もアイコンも真っ白になりますが、マーカーのタップと吹き出しは動いてしまうので、スクショの確認は実機で行ってください。
 :::
 
-# スクショ（差し込み予定）
+# スクショ
 
-<!-- TODO: 配線後に実機で撮影し、このブランチの screenshots/ へ置いてから URL を raw.githubusercontent.com 形式に差し替える -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-custom-icons.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![カスタムアイコン一覧（MapLibre・エミュレータ撮影）](screenshots/demo-custom-icons.png)
 
-![カスタムアイコン一覧（MapLibre）](screenshots/issue3-custom-icons-maplibre.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![カスタムアイコン一覧（Open Mobile Maps）](screenshots/issue3-custom-icons-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: カスタムアイコン一覧（Open Mobile Maps） （予定ファイル: `screenshots/issue3-custom-icons-openmobilemaps.png`）
 
-![東京駅をタップした吹き出し（MapLibre）](screenshots/issue3-custom-icons-info-bubble-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 東京駅をタップした吹き出し（MapLibre） （予定ファイル: `screenshots/issue3-custom-icons-info-bubble-maplibre.png`）
 
-![秋葉原駅をタップした吹き出し（Open Mobile Maps）](screenshots/issue3-custom-icons-info-bubble-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 秋葉原駅をタップした吹き出し（Open Mobile Maps） （予定ファイル: `screenshots/issue3-custom-icons-info-bubble-openmobilemaps.png`）
 
 # ハマりどころ・注意
 
@@ -289,7 +289,7 @@ Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応
 - **`CircleIcon` のアンカーは左中央です。** 「座標の右に寄る」表示になる点は、図形の位置ずれに見えるので注意してください。
 - **`RoundInfoBubbleIcon` / `RightTailInfoBubbleIcon` には `Drawable` の実体が必要です。** `ContextCompat.getDrawable()` で取得し、`remember` のキーにしています。取得できない場合の代替（`ColorDefaultIcon`）もサンプルに入れてあります。
 - **地域別グリフパックは BOM 1.3.1 には入っていません。** GitHub には `android-icons-jp` / `android-icons-us` / `android-icons-weather` というリポジトリもありますが、2026年12月時点で Maven Central の `com.mapconductor` アーティファクト一覧には `icons` しかなく、BOM からは引けませんでした。日本語圏向けの記号を使いたい場合は自作グリフ（`MapIconGlyph`）が現実解です。
-- **このサンプル画面は `MainActivity` に未配線です。** 他作業との競合を避けるためブランチでは画面ファイルだけを追加しています。公開前の統合時に `HelloMapScreen` と切り替えて表示できるようにしてください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `custom-icons`）。カタログ一覧から開けます。
 
 # 動作確認
 

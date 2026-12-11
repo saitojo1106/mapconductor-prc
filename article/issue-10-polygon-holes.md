@@ -14,8 +14,10 @@
 
 結論から言うと、**1.3.1 は `holes` に正式対応しています**。コアの `PolygonState` に穴の型があり、両プロバイダのレンダラが描画し、コアのヒットテスト `PolygonManager.find` も穴を除外します。ただしプロバイダ間には見た目の差（穴の輪郭線の有無など）があるので、後半で表にまとめます。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: Polygon 穴あき画面全体（MapLibre）](screenshots/issue-10-polygon-holes-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-polygon-holes.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![Polygon 穴あき画面全体（MapLibre・エミュレータ撮影）](screenshots/demo-polygon-holes.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/PolygonHolesScreen.kt`
@@ -241,12 +243,12 @@ fun handleMapTap(point: GeoPoint) {   // onMapClick とテスト地点ボタン�
 - **インライン版 `Polygon(points, holes = …)` には `clickable` がありません。** 透過制御が要る場合は `PolygonState` を直接組み立てます。`strokeWidth` の既定値もインライン版は `1.dp`、State は `2.dp` と違います。
 - **選択ハイライトは `copy()` の差し替えで実装しています。** 同じ State オブジェクトの色だけを書き換えても fingerprint が変われば更新されますが（`var by mutableStateOf`）、コンポーザブルの登録は `LaunchedEffect(state)` なので、オブジェクト自体を差し替える方が確実です。`id` が同じなら更新扱いになります。
 - **判定の境界条件はコアと揃えていても、経路は一致しません。** 自前判定は平面（lon/lat）で、日付変更線のアンラップと測地補間を省略しています。広範囲・高緯度・子午線跨ぎで正確さが要る場合は、コアの `PolygonManager.find` 相当の処理（または `geodesic = true` の意味合い）まで含めて検討してください。本画面の `geodesic` は既定の `false` です。
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です**（他作業との競合回避のため）。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `polygon-holes`）。カタログ一覧から開けます。
 - **Open Mobile Maps のスクショは実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります。
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-10-polygon-holes-maplibre.png` — 画面全体（MapLibre）。皇居エリアの穴2つが抜けていること、穴の縁に線が無いこと
+- [x] `screenshots/demo-polygon-holes.png` — 画面全体（MapLibre）。皇居エリアの穴2つが抜けていること、穴の縁に線が無いこと（エミュレータ撮影済み）
 - [ ] `screenshots/issue-10-polygon-holes-openmobilemaps.png` — 同一カメラ位置（Open Mobile Maps）。穴の縁にも輪郭線があること
 - [ ] `screenshots/issue-10-polygon-selected.png` — 皇居エリア選択時（透明度と線幅のハイライト、エリア情報）
 - [ ] `screenshots/issue-10-polygon-in-hole.png` — 判定ピンが穴の中に立ち「穴の中: 皇居エリア の穴」と表示される画面

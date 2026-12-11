@@ -320,7 +320,7 @@ InfoBubbleCustom(position = geoPoint, tailOffset = ...) { /* content */ }
 
 - プロバイダ切替は「State を 2 つ `remember` ＋ `LaunchedEffect` でカメラコピー ＋ `if` で表示先切替」を全画面で手書きする定型。機械集計でも 25 画面すべてに同趣旨のコードがあり、`activeState` の選択も 13 画面で書き直している
 - 切替時のカメラ引き継ぎは各画面の責務なので、書き忘れると中心が初期位置に戻る事故が起きやすい
-- デモ画面 **25 本すべてに `@Preview` が無い**。カタログ未配線の画面は「一時的にエントリを差し替える」運用になる（#20・#25 の記述は「@Preview から開く」とあるが、プレビュー用 Composable 自体が無い）。`MapView` 本体はネイティブ描画のため Preview には載らないとしても、**周囲の UI（パネル・吹き出し・凡例）を Preview で確認する手段が無い**
+- デモ画面 **25 本すべてに `@Preview` が無い**（執筆時点）。現在は 38 デモが `CatalogScreen` に登録済みだが、`@Preview` を備えるのは `PreviewSafeMapScreen` など一部だけで、「一時的にエントリを差し替える」運用が残っている。`MapView` 本体はネイティブ描画のため Preview には載らないとしても、**周囲の UI（パネル・吹き出し・凡例）を Preview で確認する手段が無い**
 
 **理想の API（提案）**
 

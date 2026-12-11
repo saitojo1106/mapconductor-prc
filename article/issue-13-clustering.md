@@ -9,8 +9,10 @@
 
 まず結論から言うと、**MapConductor 1.3.1 には標準のクラスタリング機能があります**。ただし公式ドキュメントでは `experimental`（実験的機能）として案内されている別モジュール `com.mapconductor:marker-clustering` で、今回はその仕組みを理解するために、ピクセルグリッド方式のシンプルな自作版を `MarkerClusteringScreen.kt` に実装しました。自作版といってもロジックは100行ほどで、ズーム連動の核がよく分かります。一方で、境界問題やアニメーションなど「本番で必要になる要素」が標準実装には揃っていることも確認できました。両者を対比して整理します。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: クラスタリング画面全体（MapLibre、ズーム12.5）](screenshots/issue-13-clustering-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-marker-clustering.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![クラスタリング画面全体（MapLibre、ズーム12.5・エミュレータ撮影）](screenshots/demo-marker-clustering.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/MarkerClusteringScreen.kt`
@@ -30,7 +32,7 @@
 | クラスタタップ | クラスタの広がりに合わせてズーム先を計算し（現在値+1〜+3の範囲）、その中心へアニメーション移動 |
 | UI | クラスタリング ON/OFF（Switch）、現在ズーム・グリッド幅・描画件数オーバーレイ、全体表示、プロバイダ切替（カメラ引き継ぎ付き） |
 | データ | 東京駅55件・渋谷50件・新宿50件・浅草45件の計200件（固定シードの疑似データ） |
-| 実機での最終確認 | スクショ撮影とタップ配送の実測は TODO |
+| 実機での最終確認 | 代表スクショは撮影済み（ヘッドレスエミュレータ）。実機タップ配送と OMM の実測は TODO |
 
 # 調査結果：標準のクラスタリング機能（marker-clustering）
 
@@ -306,19 +308,19 @@ private val SPOT_HUBS = listOf(
 - **件数バッジに `CircleIcon` は使えません（1.3.1）**。ラベル引数が無いため、`ColorDefaultIcon(label = …)` で代用しました。標準モジュールの既定アイコンも同じ方式です。
 - **クラスタのタップ先ズームは現在値基準でクランプ**。`suggestedZoomForCluster` は現在ズーム+1〜+3に収めるため、大きなクラスタでも一気に全部展開することはありません。1タップで全部見たい場合は `fitBounds` への差し替えが簡単です。
 - **選択中スポットの追随**。スポット選択はIDで持ち、吹き出しは「現在の singles の中から引く」ことで、再クラスタ時に自動的に消えます。IDで引けない実装にすると、消えたはずのマーカーの吹き出しが残ります。
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です**（他作業との競合回避のため）。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `marker-clustering`）。カタログ一覧から開けます。
 - **Open Mobile Maps のスクショは実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります。
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-13-clustering-maplibre.png` — 初期表示（ズーム12.5、15マーカーに集約、MapLibre）
+- [x] `screenshots/demo-marker-clustering.png` — 初期表示（ズーム12.5、15マーカーに集約、MapLibre）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-13-clustering-off.png` — クラスタリングOFF（200件すべて個別マーカー）
 - [ ] `screenshots/issue-13-clustering-zoom10.png` — ズームアウト時（大きなクラスタ、最大99件）
 - [ ] `screenshots/issue-13-clustering-zoomed.png` — クラスタタップ後のズームイン画面（展開途中のクラスタと個別マーカーが混在）
 - [ ] `screenshots/issue-13-clustering-openmobilemaps.png` — 同一条件・同一カメラ位置（Open Mobile Maps）
 - [ ] `screenshots/issue-13-clustering-info.png` — 個別スポットの InfoBubble 表示
 
-![TODO: 初期表示（MapLibre）](screenshots/issue-13-clustering-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 初期表示（MapLibre） （予定ファイル: `screenshots/issue-13-clustering-maplibre.png`）
 
 # 実機での記録表（未計測）
 
@@ -348,7 +350,7 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:assembleDebug
 - 追加したファイル：`app/src/main/java/com/example/mapconductorprc/demos/MarkerClusteringScreen.kt`、`app/src/test/java/com/example/mapconductorprc/demos/MarkerClusteringTest.kt`、本記事ドラフト
 - 編集していないファイル：`CatalogScreen.kt`、`MainActivity.kt`、`HelloMapScreen.kt`
 - 追加した依存：なし（既存の `core` / `compose` / `icons` / `for-maplibre` / `for-openmobilemaps` のみ。標準モジュール `marker-clustering` は意図的に入れていません）
-- 未確認：実機スクショと上記記録表（TODO）。ビルド環境の Android SDK は作業中に再インストールしたものを `/Users/saitoujou/Library/Android/sdk` で使用
+- 未確認：OMM の実機スクショと上記記録表（TODO）。代表カットは `screenshots/demo-marker-clustering.png` で撮影済み。ビルド環境の Android SDK は作業中に再インストールしたものを `/Users/saitoujou/Library/Android/sdk` で使用
 
 # まとめ
 

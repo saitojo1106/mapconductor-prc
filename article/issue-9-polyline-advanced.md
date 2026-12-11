@@ -16,14 +16,13 @@
 
 を確認できる画面です。
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity / CatalogScreen に配線していません（他作業との競合回避のため）。
-     記事公開前に配線してスクショを取り、差し替え用 URL に置き換えてください。 -->
+この画面は `CatalogScreen` に登録済みです（デモ ID: `polyline-advanced`）。カタログ一覧から開けます。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/PolylineAdvancedScreen.kt`
 
 :::note info
-このドラフトの時点で、ビルドは確認済みですが、実機でのスクショと表示確認は未実施です（TODO プレースホルダを入れてあります）。特に Open Mobile Maps 側の表示と、測地線 ON/OFF の見た目の差は、公開前に実機（OpenGL ES 3.2 対応端末）で確認してください。
+このドラフトの時点で、ビルドは確認済みです。代表スクリーンショットはヘッドレスエミュレータで撮影済みですが、実機での表示確認は未実施です。特に Open Mobile Maps 側の表示と、測地線 ON/OFF の見た目の差は、公開前に実機（OpenGL ES 3.2 対応端末）で確認してください。
 :::
 
 # 結論：使った API（MapConductor 1.3.1 で確認したこと）
@@ -205,10 +204,14 @@ LaunchedEffect(selectedRouteId) {
 
 なお、`zIndex` を上げても**タップ判定の優先順位は上がりません**。判定は重なり順ではなく「最も近いセグメント」で決まるためです（後述）。ハイライトで `zIndex` を上げたルートが、別のルートの下をタップしたときに選ばれる、ということはありません。
 
-<!-- TODO: 3ルート同時描画＋ハイライトのスクショ -->
-![TODO: 3ルート同時描画（MapLibre）](screenshots/issue-9-three-routes-maplibre.png)
-![TODO: ルートタップ時のハイライトと情報パネル（MapLibre）](screenshots/issue-9-selected-highlight-maplibre.png)
-![TODO: 3ルート同時描画（Open Mobile Maps）](screenshots/issue-9-three-routes-openmobilemaps.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-polyline-advanced.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![3ルート同時描画（MapLibre・エミュレータ撮影）](screenshots/demo-polyline-advanced.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+> 📷 未撮影（実機撮影待ち）: ルートタップ時のハイライトと情報パネル（MapLibre） （予定ファイル: `screenshots/issue-9-selected-highlight-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 3ルート同時描画（Open Mobile Maps） （予定ファイル: `screenshots/issue-9-three-routes-openmobilemaps.png`）
 
 ## タップ情報の表示
 
@@ -251,10 +254,13 @@ fun setGeodesicAll(value: Boolean) {
 タップ判定も `geodesic` の設定に合わせて行われます。ヒット判定側も同じく、区間ごとに `WGS84Geodesic.pointOnLineOrNull` と `Planar.pointOnLineOrNull` を切り替えてセグメントとの距離を見る実装でした。つまり「見えている線」と「判定している線」の形が食い違うことはありません。
 
 <!-- TODO: geodesic ON/OFF の比較スクショ（東京湾横断区間を拡大） -->
-![TODO: 測地線 OFF（直線補間）（MapLibre）](screenshots/issue-9-geodesic-off-maplibre.png)
-![TODO: 測地線 ON（MapLibre）](screenshots/issue-9-geodesic-on-maplibre.png)
-![TODO: 測地線 OFF（Open Mobile Maps）](screenshots/issue-9-geodesic-off-openmobilemaps.png)
-![TODO: 測地線 ON（Open Mobile Maps）](screenshots/issue-9-geodesic-on-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 測地線 OFF（直線補間）（MapLibre） （予定ファイル: `screenshots/issue-9-geodesic-off-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 測地線 ON（MapLibre） （予定ファイル: `screenshots/issue-9-geodesic-on-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 測地線 OFF（Open Mobile Maps） （予定ファイル: `screenshots/issue-9-geodesic-off-openmobilemaps.png`）
+
+> 📷 未撮影（実機撮影待ち）: 測地線 ON（Open Mobile Maps） （予定ファイル: `screenshots/issue-9-geodesic-on-openmobilemaps.png`）
 
 # タップ判定の仕様（バイトコードで確認したこと）
 
@@ -279,8 +285,9 @@ fun setGeodesicAll(value: Boolean) {
 つまり「タップを反応させたい線だけ `clickable = true`＋`onClick` 設定」「装飾だけの線は `clickable = false`」という使い分けが安全です。このサンプルでは全ルート共通の「タップ判定 ON/OFF」でこの差を確認できます。
 
 <!-- TODO: clickable OFF でルートをタップしても反応しないことのスクショ -->
-![TODO: タップ判定 OFF（MapLibre）](screenshots/issue-9-clickable-off-maplibre.png)
-![TODO: タップ判定 ON で最近点にマーカー表示（MapLibre）](screenshots/issue-9-clicked-closest-point-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: タップ判定 OFF（MapLibre） （予定ファイル: `screenshots/issue-9-clickable-off-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: タップ判定 ON で最近点にマーカー表示（MapLibre） （予定ファイル: `screenshots/issue-9-clicked-closest-point-maplibre.png`）
 
 # プロバイダ間の描画の違い
 
@@ -314,8 +321,9 @@ LaunchedEffect(useOpenMobileMaps) {
 Polyline の State はプロバイダ非依存（core 側）なので、切り替え時に作り直す必要はありません。選択中のハイライトや `geodesic` / `clickable` の設定もそのまま引き継がれます。
 
 <!-- TODO: 同一カメラ位置で両プロバイダ並べたスクショ -->
-![TODO: 同一カメラ位置（MapLibre）](screenshots/issue-9-same-camera-maplibre.png)
-![TODO: 同一カメラ位置（Open Mobile Maps）](screenshots/issue-9-same-camera-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（MapLibre） （予定ファイル: `screenshots/issue-9-same-camera-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（Open Mobile Maps） （予定ファイル: `screenshots/issue-9-same-camera-openmobilemaps.png`）
 
 :::note warn
 Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があります。Mac のエミュレータでは地図が真っ白になるため、この画面のスクショも実機で撮る前提です。
@@ -323,7 +331,8 @@ Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があ
 
 # スクショ差し込みリスト
 
-- [ ] `screenshots/issue-9-three-routes-maplibre.png` — 3ルート同時描画（MapLibre）
+
+- [x] `screenshots/demo-polyline-advanced.png` — 3ルート同時描画（MapLibre）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-9-selected-highlight-maplibre.png` — ルートタップ時のハイライトと情報パネル（MapLibre）
 - [ ] `screenshots/issue-9-three-routes-openmobilemaps.png` — 3ルート同時描画（Open Mobile Maps）
 - [ ] `screenshots/issue-9-geodesic-off-maplibre.png` / `screenshots/issue-9-geodesic-on-maplibre.png` — 測地線 OFF/ON の比較（MapLibre、東京湾横断区間の拡大）
@@ -345,7 +354,7 @@ Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があ
 - **判定の優先順位は「最寄りセグメント」で決まり、`zIndex` は効きません。** ハイライトで上に見せても、タップ判定では下の線が近い方が選ばれます。重ね合わせた線同士で確実に上を選びたい場合は、タップ側で `clickable` を切り替えるような工夫が要ります。
 - **オーバーレイ種別間の優先順位は Circle → GroundImage → Polyline → Polygon です。** Polyline の上に Circle が重なっている場所では、Polyline の `onClick` は呼ばれません。
 - **点が2つ未満の Polyline は描かれません。** 1点だけ渡しても例外にはならず、空の描画になります。
-- **このサンプル画面は `MainActivity` / `CatalogScreen` に未配線です。** 他作業との競合を避けるためブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `polyline-advanced`）。カタログ一覧から開けます。
 
 # 動作確認
 

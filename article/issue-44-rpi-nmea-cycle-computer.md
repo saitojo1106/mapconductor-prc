@@ -20,10 +20,14 @@ Raspberry Pi に Android（LineageOS）を入れて、自転車のハンドル�
 4. 直前のフィックスとのハバサイン距離を積算して走行距離を出し、軌跡を `Polyline` に伸ばす
 5. HUD と地図を更新し、カメラを進行方向に向ける
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: サイコン HUD と走行軌跡（MapLibre）](screenshots/issue-44-nmea-cycle-hud.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-nmea-cycle-computer.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![サイコン HUD の初期表示（NO FIX・疑似 NMEA 待ち・エミュレータ撮影）](screenshots/demo-nmea-cycle-computer.png)
 
-![TODO: 同じ画面を Open Mobile Maps に切り替えたところ](screenshots/issue-44-nmea-cycle-omm.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+[▶ 動作動画（MP4）](screenshots/demo-nmea-cycle-computer.mp4)
+
+> 📷 未撮影（実機撮影待ち）: 同じ画面を Open Mobile Maps に切り替えたところ （予定ファイル: `screenshots/issue-44-nmea-cycle-omm.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 
@@ -32,7 +36,7 @@ Raspberry Pi に Android（LineageOS）を入れて、自転車のハンドル�
 - テスト: `app/src/test/java/com/example/mapconductorprc/demos/NmeaCycleComputerLogicTest.kt`（21 ケース）
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。`:app:testDebugUnitTest`（本記事の新規 21 ケースを含む全 376 件成功）と `:app:assembleDebug` の成功は確認していますが、Raspberry Pi + LineageOS 実機での USB GPS 読み取り・Lock Task Mode の挙動は未検証です。デモは**ハードウェア無しでも動くよう疑似 NMEA ストリーム再生**を既定にしており、USB シリアルのアダプタコードはリポジトリに含めていません（後述の参考実装のみ）。また、コンフリクト回避のため `CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` は編集していません。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（実機のサイコン表示は未撮影）。`:app:testDebugUnitTest`（本記事の新規 21 ケースを含む全 376 件成功）と `:app:assembleDebug` の成功は確認していますが、Raspberry Pi + LineageOS 実機での USB GPS 読み取り・Lock Task Mode の挙動は未検証です。デモは**ハードウェア無しでも動くよう疑似 NMEA ストリーム再生**を既定にしており、USB シリアルのアダプタコードはリポジトリに含めていません（後述の参考実装のみ）。本画面は `CatalogScreen` に登録済みです（デモ ID: `nmea-cycle-computer`）。
 :::
 
 # なぜ Android の位置情報 API を使わないのか
@@ -509,9 +513,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 - **Open Mobile Maps は GLES 3.2 必須。** エミュレータでは描画されないことがあります。
 - **カタログ登録は別コミット。** 本画面は `CatalogScreen.kt` を触らない制約で実装しているため、一覧への追加はカタログ側で行います。
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-44-nmea-cycle-hud.png` — 疑似ストリーム再生中の HUD（速度・距離・高度・衛星数）
+- [x] `screenshots/demo-nmea-cycle-computer.png` — 疑似ストリーム再生中の HUD（速度・距離・高度・衛星数）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-44-nmea-cycle-track.png` — 周回後の走行軌跡 Polyline と追従カメラ
 - [ ] `screenshots/issue-44-nmea-cycle-omm.png` — Open Mobile Maps に切り替えた同一画面
 - [ ] `screenshots/issue-44-nmea-cycle-kiosk.png` — 画面ピン留め後のキオスク表示

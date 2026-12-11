@@ -9,15 +9,17 @@
 
 本記事では、MapConductor 1.3.1 と Material3 の `BottomSheetScaffold` を使って、東京周辺のカフェ・公園・美術館・駅 12 件を検索できるデモ画面 `SpotSearchSheetScreen.kt` を実装した記録をまとめます。ポイントは見た目よりも**状態の持ち方**です。地図側とリスト側で別々の「選択中」を持たず、1 つの状態を両方が参照する設計にすると、双方向連動は「イベントを流す」だけの素直な実装になります。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: スポット検索画面全体（MapLibre、カード選択中で吹き出し表示）](screenshots/issue-19-spot-search-sheet-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-spot-search-sheet.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![スポット検索画面全体（MapLibre、カード選択中で吹き出し表示・エミュレータ撮影）](screenshots/demo-spot-search-sheet.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/SpotSearchSheetScreen.kt`
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/SpotSearchSheetTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。ビルドとユニットテスト（`./gradlew :app:testDebugUnitTest :app:assembleDebug`）は通っていますが、実機でのタップ挙動の実測は未取得です。「コードで確認できたこと」と「実機で確かめたいこと」を分けて書いています。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（実機のシート操作カットは未撮影）。ビルドとユニットテスト（`./gradlew :app:testDebugUnitTest :app:assembleDebug`）は通っていますが、実機でのタップ挙動の実測は未取得です。「コードで確認できたこと」と「実機で確かめたいこと」を分けて書いています。
 :::
 
 # 作ったもの
@@ -297,7 +299,7 @@ fun ensureSpotVisibleClearsQueryWhenKeywordHidesSpot() {
 - **`remember` したマーカーのコールバックは古いクロージャ**。`onClick` から最新の状態を読みたいときは、状態オブジェクト（`mutableStateOf` / コントローラ）を参照する形にしておけば、クロージャが古くても現在値が取れます。
 - **エミュレータでは Open Mobile Maps が真っ白**（OpenGL ES 3.2 必須）。動作確認は実機で行ってください。MapLibre はエミュレータでも表示できます。
 
-# 動作確認とスクリーンショット TODO
+# 動作確認とスクリーンショット状況
 
 ビルドとテストは次のコマンドで確認済みです。
 

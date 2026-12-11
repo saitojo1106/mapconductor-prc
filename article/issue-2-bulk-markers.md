@@ -16,14 +16,16 @@
 
 あわせて、どちらのプロバイダでも同じコードがそのまま動くことと、カメラ位置の引き継ぎも前回の画面から引き継ぎます。
 
-<!-- TODO: 実機スクショに差し替える（100件・個別 / 1,000件・バルク の対比が分かるもの） -->
-![TODO: 1,000件のバルク描画（MapLibre）](screenshots/issue-2-bulk-1000-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-bulk-markers.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![1,000件のバルク描画（MapLibre・エミュレータ撮影）](screenshots/demo-bulk-markers.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/BulkMarkersScreen.kt`
 
 :::note info
-このドラフトの時点で、数値の計測結果はまだ入れていません。「どう測るか」の手順と空の計測表を用意してあるので、実機で測り終わったら数値を埋めます。スクショも差し込み用のプレースホルダです。
+このドラフトの時点で、数値の計測結果はまだ入れていません。「どう測るか」の手順と空の計測表を用意してあるので、実機で測り終わったら数値を埋めます。代表スクリーンショットはヘッドレスエミュレータで撮影済みです。
 :::
 
 # 使った API（MapConductor 1.3.1 で確認したこと）
@@ -109,7 +111,7 @@ val mapContent: @Composable MapViewScope.() -> Unit = {
 タップ時の `onClick` は各 `MarkerState` が持つので、バルク描画でも個別描画でも同じ理屈で吹き出しを出せます。ただし、バルク側でのタップ判定が実機でどうなるかはスクショと合わせて確認する項目にしています（TODO）。
 
 <!-- TODO: バルク描画でマーカーをタップして吹き出しが出たスクショ -->
-![TODO: バルク Markers でタップして吹き出し（MapLibre）](screenshots/issue-2-bulk-tap-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: バルク Markers でタップして吹き出し（MapLibre） （予定ファイル: `screenshots/issue-2-bulk-tap-maplibre.png`）
 
 ## プロバイダ切り替えとカメラ引き継ぎ
 
@@ -127,8 +129,9 @@ LaunchedEffect(useOpenMobileMaps) {
 ```
 
 <!-- TODO: 同じカメラ位置で MapLibre / Open Mobile Maps を並べたスクショ（1,000件・バルク） -->
-![TODO: 同一カメラ位置（MapLibre）](screenshots/issue-2-bulk-1000-maplibre.png)
-![TODO: 同一カメラ位置（Open Mobile Maps）](screenshots/issue-2-bulk-1000-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（MapLibre） （予定ファイル: `screenshots/issue-2-bulk-1000-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（Open Mobile Maps） （予定ファイル: `screenshots/issue-2-bulk-1000-openmobilemaps.png`）
 
 :::note warn
 Open Mobile Maps は OpenGL ES 3.2 が必須で、Mac のエミュレータでは地図もマーカーも真っ白になります（前回の記事で確認済み）。この画面のスクショも実機で撮る前提です。
@@ -139,13 +142,13 @@ Open Mobile Maps は OpenGL ES 3.2 が必須で、Mac のエミュレータで�
 画面上部には現在の「マーカー数 / 描画モード / プロバイダ名」を重ねて表示し、プロバイダ切り替えボタンもここに置きます。下部には件数（100 / 500 / 1,000）と描画モード（個別 Marker / バルク Markers）の切り替えボタンを置きます。数値比較をするときに、条件を画面から読み取れて混線しないためのものです。
 
 <!-- TODO: 上部の状態オーバーレイと下部のコントロールが映る全体スクショ -->
-![TODO: 画面全体（オーバーレイ＋コントロール）](screenshots/issue-2-bulk-screen-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 画面全体（オーバーレイ＋コントロール） （予定ファイル: `screenshots/issue-2-bulk-screen-maplibre.png`）
 
 ## 組み込み方
 
 画面は `BulkMarkersScreen` という1つの Composable として用意してあります。使う側は `MainActivity` などから呼ぶだけです。
 
-```kotlin:MainActivity.kt（組み込み例。このブランチではまだ差し替えていません）
+```kotlin:MainActivity.kt（組み込み例。現在は `CatalogScreen` に登録済み）
 MaterialTheme {
     BulkMarkersScreen(modifier = Modifier.fillMaxSize())
 }

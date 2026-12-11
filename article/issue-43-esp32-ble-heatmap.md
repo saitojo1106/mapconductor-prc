@@ -16,14 +16,14 @@
 
 実機の ESP32 が手元になくても試せるように、アプリ側には**同じ 18 byte フレームを生成して自分のパーサに通す疑似 BLE ストリーム**を同梱しました。受信経路だけが疑似で、パース以降は実機とまったく同じコードを通ります。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。
-     Open Mobile Maps は OpenGL ES 3.2 対応の実機が必要です。 -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-esp32-sensor-heatmap.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![温度ヒートマップが東京駅〜銀座に蓄積していく様子（MapLibre・エミュレータ撮影）](screenshots/demo-esp32-sensor-heatmap.png)
 
-![TODO: 温度ヒートマップが東京駅〜銀座に蓄積していく様子（MapLibre）](screenshots/issue-43-esp32-heatmap-temperature.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: 同じ履歴を CO2 表示に切り替えた様子](screenshots/issue-43-esp32-heatmap-co2.png)
+> 📷 未撮影（実機撮影待ち）: 同じ履歴を CO2 表示に切り替えた様子 （予定ファイル: `screenshots/issue-43-esp32-heatmap-co2.png`）
 
-![TODO: Open Mobile Maps へ切り替えてもカメラと点が引き継がれる様子](screenshots/issue-43-esp32-heatmap-omm.png)
+> 📷 未撮影（実機撮影待ち）: Open Mobile Maps へ切り替えてもカメラと点が引き継がれる様子 （予定ファイル: `screenshots/issue-43-esp32-heatmap-omm.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面: `app/src/main/java/com/example/mapconductorprc/demos/Esp32SensorHeatmapScreen.kt`
@@ -32,7 +32,7 @@
 スケッチ: `firmware/esp32_ble_env_sensor/esp32_ble_env_sensor.ino`
 
 :::note info
-コンフリクト回避のため、本画面は `CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` へは登録していません。ビルドと JVM テスト（全 397 件、うち新規 42 件）は成功していますが、ESP32 実機・BLE の実受信・Open Mobile Maps の描画は未検証です。スクリーンショットは TODO プレースホルダです。
+本画面は `CatalogScreen` に登録済みです（デモ ID: `esp32-sensor-heatmap`）。ビルドと JVM テスト（全 397 件、うち新規 42 件）は成功していますが、ESP32 実機・BLE の実受信・Open Mobile Maps の描画は未検証です。代表スクリーンショットはヘッドレスエミュレータで撮影済みで、実機カットは未撮影です。
 :::
 
 # 結論：今回の設計

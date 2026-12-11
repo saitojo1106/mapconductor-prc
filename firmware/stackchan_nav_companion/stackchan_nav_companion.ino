@@ -9,7 +9,9 @@
  *     {"type":"nav","seq":7,"bearing":217.9,"relative":17.9,"distance_m":3191.5,
  *      "servo":{"pan":17.9,"tilt":10.0},"speech":"目的地は南西、3.2km先です。..."}
  *   M5Stack -> Android
- *     {"type":"ack","seq":7,"pan":17.9,"tilt":10.0}
+ *     {"type":"ack","seq":7,"pan":17.9,"tilt":10.0}  // 受理した目標角度（クランプ後）
+ *
+ * 受信行は固定長バッファに積み、1024 バイトを超えた行は行末まで読み捨てる。
  *
  * 必要ライブラリ
  *   - M5Unified（M5Stack Core / Core2 / CoreS3 など）
@@ -35,8 +37,10 @@
 namespace {
 
 // ---- モデルに合わせて変更する -------------------------------------------------
+// 既定値は M5Stack Basic / Gray 向け。Core2 の PORT C は G13/G14、CoreS3 は G17/G18。
+// G36 は入力専用なのでサーボには使わないこと。サーボ電源は外部 5V を使い、GND を共通化する。
 constexpr int PAN_PIN = 26;   // 例: Basic は PORT B の G26
-constexpr int TILT_PIN = 17;  // 例: Basic は PORT C の G17。Core2 なら 14
+constexpr int TILT_PIN = 17;  // 例: Basic は PORT C の G17。Core2 なら 14、CoreS3 なら 18
 constexpr int PAN_SERVO_OFFSET = 90;   // 論理 0° をサーボ中央（90）に合わせる
 constexpr int TILT_SERVO_OFFSET = 90;
 constexpr int PAN_SERVO_DIRECTION = 1;  // 逆回転なら -1
@@ -67,7 +71,10 @@ uint32_t lastControlMs = 0;
 uint32_t lastRenderMs = 0;
 bool linkAlive = false;
 
-String rxBuffer;
+// String 連結を避けるため、受信行は固定長バッファへ積む。
+char rxLine[MAX_LINE_LENGTH + 1];
+size_t rxLength = 0;
+bool discardingLine = false;
 M5Canvas canvas(&M5.Display);
 
 float clampf(float value, float low, float high) {
@@ -96,8 +103,10 @@ void sendAck(int seq) {
   JsonDocument ack;
   ack["type"] = "ack";
   ack["seq"] = seq;
-  ack["pan"] = std::round(currentPan * 10.0f) / 10.0f;
-  ack["tilt"] = std::round(currentTilt * 10.0f) / 10.0f;
+  // サーボは 1 周期 2.5° で追従するため、受信直後の実角度を返すとコマンドと
+  // 一致しない。ここではクランプ後に受理した目標角度を返す。
+  ack["pan"] = std::round(targetPan * 10.0f) / 10.0f;
+  ack["tilt"] = std::round(targetTilt * 10.0f) / 10.0f;
   serializeJson(ack, Serial);
   Serial.println();
 }
@@ -110,8 +119,8 @@ void sendError(const char* code) {
   Serial.println();
 }
 
-void handleLine(const String& line) {
-  if (line.isEmpty()) return;
+void handleLine(const char *line) {
+  if (line == nullptr || line[0] == '\0') return;
 
   // ArduinoJson 6.x の場合は次を StaticJsonDocument<1024> doc; に置き換える。
   JsonDocument doc;
@@ -121,13 +130,17 @@ void handleLine(const String& line) {
     return;
   }
 
-  const char* type = doc["type"] | "";
+  const char *type = doc["type"] | "";
   if (strcmp(type, "nav") != 0) {
     sendError("unknown_type");
     return;
   }
 
-  const JsonVariant servo = doc["servo"];
+  const JsonVariantConst servo = doc["servo"];
+  if (servo.isNull()) {
+    sendError("missing_servo");
+    return;
+  }
   const float pan = servo["pan"] | 0.0f;
   const float tilt = servo["tilt"] | 0.0f;
 
@@ -145,15 +158,24 @@ void handleLine(const String& line) {
 
 void pollSerial() {
   while (Serial.available() > 0) {
-    const char ch = static_cast<char>(Serial.read());
+    const int value = Serial.read();
+    if (value < 0) break;
+    const char ch = static_cast<char>(value);
     if (ch == '\n') {
-      handleLine(rxBuffer);
-      rxBuffer = "";
+      rxLine[rxLength] = '\0';
+      if (!discardingLine && rxLength > 0) {
+        handleLine(rxLine);
+      }
+      rxLength = 0;
+      discardingLine = false;
     } else if (ch != '\r') {
-      if (rxBuffer.length() < MAX_LINE_LENGTH) {
-        rxBuffer += ch;
+      if (discardingLine) continue;
+      if (rxLength < MAX_LINE_LENGTH) {
+        rxLine[rxLength++] = ch;
       } else {
-        rxBuffer = "";
+        // 行末まで読み捨てる。1 バイトごとにエラーを返すとシリアルが詰まる。
+        discardingLine = true;
+        rxLength = 0;
         sendError("line_too_long");
       }
     }
@@ -182,7 +204,9 @@ void render() {
 
   // 日本語セリフは既定フォントでは表示できないため、受信内容は USB シリアルへ流す。
   canvas.setCursor(8, 120);
-  canvas.printf("rx bytes: %u\n", static_cast<unsigned>(rxBuffer.length()));
+  canvas.printf("rx buffer: %u / %u\n",
+                static_cast<unsigned>(rxLength),
+                static_cast<unsigned>(MAX_LINE_LENGTH));
 
   canvas.pushSprite(0, 0);
 }

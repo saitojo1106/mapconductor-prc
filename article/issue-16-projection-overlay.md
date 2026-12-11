@@ -9,8 +9,10 @@
 
 MapConductor 1.3.1 にはそのための投影 API が用意されています。ただし置き場所が少し分かりにくく、**`MapViewState` の直下には無く、`MapViewHolderInterface` 経由で呼ぶ形**になっています。本記事では、1.3.1 の AAR（`core` / `for-maplibre` / `for-openmobilemaps`）を実際に覗いて確認した API の所在とプロバイダ間の差を整理したうえで、画面中央のクロスヘア直下の緯度経度をリアルタイム表示し、「ここにピンを打つ」ボタンでその地点にマーカーを追加し、さらに追従対象マーカーに Compose バッジを追従させるデモ画面 `ProjectionOverlayScreen.kt` を実装しました。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: 投影オーバーレイ画面全体（MapLibre、クロスヘア中央・緯度経度表示）](screenshots/issue-16-projection-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-projection-overlay.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![投影オーバーレイ画面全体（MapLibre、クロスヘア中央・緯度経度表示・エミュレータ撮影）](screenshots/demo-projection-overlay.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/ProjectionOverlayScreen.kt`
@@ -32,7 +34,7 @@ MapConductor 1.3.1 にはそのための投影 API が用意されています�
 | バッジ追従 | 追従対象マーカー（初期は東京駅の固定マーカー、ピンを打つと最後のピン）について `toScreenOffset` を呼び、その画面座標に `Modifier.offset` でバッジを配置 |
 | フォールバック | Holder が取れるまでは core の純数学 `WebMercatorScreenProjection` で代替（ベアリング対応、チルトとパディングは無視） |
 | プロバイダ切替 | MapLibre / Open Mobile Maps を切り替え、カメラを引き継ぐ。投影結果も新しい Holder で再計算される |
-| 実機での最終確認 | バッジの位置精度（特に OMM の座標系）とスクショ撮影は TODO |
+| 実機での最終確認 | バッジの位置精度（特に OMM の座標系）は TODO。代表スクショは撮影済み（ヘッドレスエミュレータ） |
 
 # 調査結果：投影 API はどこにあるか
 
@@ -237,7 +239,8 @@ LaunchedEffect(useOpenMobileMaps) {
 
 # スクショ・録画の差し込みリスト
 
-- [ ] `screenshots/issue-16-projection-maplibre.png` — MapLibre、クロスヘア中央と緯度経度表示
+
+- [x] `screenshots/demo-projection-overlay.png` — MapLibre、クロスヘア中央と緯度経度表示（エミュレータ撮影済み）
 - [ ] `screenshots/issue-16-projection-openmobilemaps.png` — Open Mobile Maps、同上
 - [ ] `screenshots/issue-16-projection-badge.png` — ピンを打った直後、バッジがピンに追従している状態
 - [ ] `screenshots/issue-16-projection-offscreen.png` — 追従対象が画面外に出て「画面外」と表示される状態
@@ -256,7 +259,7 @@ LaunchedEffect(useOpenMobileMaps) {
 - **純数学フォールバックはチルトとパディングを無視します。** ベアリングには対応していますが、傾けた状態やパディングでカメラ中心がずれた状態では Holder 経由の結果とずれます。あくまで準備前の仮表示・推定用として扱ってください。
 - **座標の原点と単位はピクセルです。** `Offset` は地図コンテナ左上原点のピクセル座標として扱い、Compose 側は `onSizeChanged` のピクセルサイズと揃えてください。OMM 実装は内部で `getLeft()` / `getTop()` を加算する変換を通すため、コンテナ内で地図ビューがオフセットされている配置では実機での位置ずれ確認が必要です（本デモでは地図ビューを `fillMaxSize` で全面に置く前提です）。
 - **画面中央 ≠ カメラ中心になり得ます。** パディングやチルトがあると、画面中央の緯度経度は `camera.position` からずれます。「中央の緯度経度はカメラの座標を読めばいい」と決めつけず、投影 API で取るのが確実です。
-- **このサンプル画面は `MainActivity` / `CatalogScreen` に未配線です。** 他作業との競合を避けるため、ブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `projection-overlay`）。カタログ一覧から開けます。
 - **同名のヘルパー関数を画面ファイル間で再定義すると衝突します。** 同一パッケージの別デモに `distanceMeters` があるため、本デモのヘルパーは `distanceMetersBetween` と名付けて回避しました。
 
 # 動作確認

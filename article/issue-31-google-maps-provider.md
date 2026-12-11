@@ -15,7 +15,9 @@ MapConductor 1.3.1 の BOM には `for-maplibre` と `for-openmobilemaps` だけ
 
 この記事では、`for-googlemaps` の**アーティファクト構成と公開 API を実際の AAR から確認**し、**API キー未設定でもクラッシュせず MapLibre にフォールバックする 3 プロバイダ切替画面**と、その判定ロジックのユニットテストを作った記録をまとめます。
 
-![TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください](screenshots/issue-31-three-providers.png)
+![3プロバイダ切替画面（エミュレータ撮影）](screenshots/demo-three-providers.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 
@@ -404,7 +406,7 @@ merged manifest では、キー未設定時に空文字が入ることを確認�
 ```
 
 :::note warn
-`CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` は並行作業とのコンフリクトを避けるため編集していません。したがってこの画面はカタログ未登録で、表示にはカタログへの 1 行追加が必要です。画面単体のコンパイルとビルドは上記コマンドで確認済みです。
+この画面は `CatalogScreen` に登録済みです（デモ ID: `three-providers`）。カタログ一覧から開けます。
 :::
 
 # ハマりどころ
