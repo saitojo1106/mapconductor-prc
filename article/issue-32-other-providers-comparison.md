@@ -15,8 +15,8 @@ MapConductor 1.3.1 は「同じ `MapViewState` / `MarkerState` / `PolygonState` 
 - MapLibre のコードを他プロバイダへ移すときの実差分（最小コード片を LCS で比較）
 - その差分から工数を見積もる「移行シミュレータ」と、無料枠の課金計算
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: プロバイダ切り替えの比較画面（未撮影）](screenshots/issue-32-other-providers.png)
+<!-- スクリーンショット未撮影。この画面は 3 プロバイダの AAR サイズと移行コードの比較ダッシュボードで、実機キャプチャは未取得。 -->
+> 📷 未撮影（実機撮影待ち）: プロバイダ切り替えの比較画面 （予定ファイル: `screenshots/issue-32-other-providers.png`）
 
 移行シミュレータ本体: `app/src/main/java/com/example/mapconductorprc/demos/OtherProvidersMigration.kt`
 ユニットテスト: `app/src/test/java/com/example/mapconductorprc/demos/OtherProvidersMigrationTest.kt`

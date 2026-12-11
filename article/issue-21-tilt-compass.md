@@ -13,8 +13,10 @@ MapConductor 1.3.1 で、地図の**チルト（傾き）**と**ベアリング�
 - MapLibre の **fill-extrusion（3D 建物）** 表示と、Open Mobile Maps のラスター表示の比較
 - MapLibre ↔ Open Mobile Maps の切り替えとカメラ引き継ぎ
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: 画面全体（MapLibre、3D 俯瞰プリセット）](screenshots/issue-21-tilt-compass-maplibre-3d.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-tilt-compass.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![画面全体（MapLibre、3D 俯瞰プリセット・エミュレータ撮影）](screenshots/demo-tilt-compass.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/TiltCompassScreen.kt`
@@ -200,7 +202,7 @@ bearing = rotateBearingBy(camera.bearing, 90.0)
 Open Mobile Maps の `readLogicalCamera()` は内部の `logicalTilt` を使って `restoreLogicalCamera` を通すため、**要求したチルトは数値としてはそのまま読み戻ります**。差が出るのは見た目です。画面では「要求値 → 実測値」と「チルト: 疑似（ビューを X 軸回転）」のラベルを出して、数値が一致していても絵が違うことを確認できるようにしました。
 
 <!-- TODO: 同じカメラ（tilt 55 / bearing 0）で両プロバイダを撮影し、見え方の差を確定させる -->
-![TODO: Open Mobile Maps（同一カメラ、ラスター + 擬似チルト）](screenshots/issue-21-tilt-compass-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: Open Mobile Maps（同一カメラ、ラスター + 擬似チルト） （予定ファイル: `screenshots/issue-21-tilt-compass-openmobilemaps.png`）
 
 正のチルトでは Open Mobile Maps の中心座標・ズームは変わらないので、カメラを引き継いだときに「位置は同じなのに画角が違う」ように見えます。これは仕様差として受け入れるのがよさそうです。
 
@@ -229,9 +231,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 - **3D 建物スタイルはネットワーク依存。** スタイル JSON とタイルが取れないと地図が空になります。デモでは「3D 建物 OFF」で `OsmBrightJa` に戻せるようにしています。
 - **カタログ登録は別コミット。** この画面は `CatalogScreen.kt` を触らない制約で実装しているため、一覧への追加はカタログ側の変更で行います。
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-21-tilt-compass-maplibre-3d.png` — 3D 俯瞰プリセット（MapLibre、建物が立っている）
+- [x] `screenshots/demo-tilt-compass.png` — 3D 俯瞰プリセット（MapLibre、建物が立っている）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-21-tilt-compass-openmobilemaps.png` — 同一カメラの Open Mobile Maps（ラスター + 擬似チルト）
 - [ ] `screenshots/issue-21-tilt-compass-compass-reset.png` — コンパスタップ後の北向き・チルト 0°
 - [ ] `screenshots/issue-21-tilt-compass-bearing-90.png` — 90° 回転後の針と地図

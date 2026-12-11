@@ -20,9 +20,14 @@
 - 追加したヘルパー: `ScreenshotRegression.kt`（ファイル名生成・メタデータ JSON・ピクセル差分判定）
 - ヘルパーのユニットテスト: `ScreenshotRegressionTest`（16件）
 
-<!-- TODO: エミュレータで実行して screenshots/ へ置き、URL を差し替える。 -->
-![TODO: カタログ一覧（テストが保存したスクショ）](screenshots/issue-28-catalog-list.png)
-![TODO: Hello Map を Open Mobile Maps に切り替えた状態](screenshots/issue-28-hello-map-openmobilemaps.png)
+<!-- スクリーンショット: カタログ一覧は screenshots/catalog-home.png（ヘッドレスエミュレータ）。OMM 切替後は実機撮影待ち。 -->
+![カタログ一覧（ヘッドレスエミュレータで撮影）](screenshots/catalog-home.png)
+
+> カタログ一覧はヘッドレスエミュレータで撮影しました。Hello Map の Open Mobile Maps 切替後は OpenGL ES 3.2 対応の実機で撮影してください。
+
+![Hello Map（MapLibre・エミュレータ撮影）](screenshots/demo-hello-map.png)
+
+> 📷 未撮影（実機撮影待ち）: Hello Map を Open Mobile Maps に切り替えた状態 （予定ファイル: `screenshots/issue-28-hello-map-openmobilemaps.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 テスト本体: `app/src/androidTest/java/com/example/mapconductorprc/CatalogSmokeUiTest.kt`

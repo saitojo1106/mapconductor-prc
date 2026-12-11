@@ -16,11 +16,10 @@
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/DragAndTrackScreen.kt`
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity / CatalogScreen に配線していません（他作業との競合回避のため）。
-     記事公開前に配線してスクショ・録画を取り、プレースホルダを差し替えてください。 -->
+この画面は `CatalogScreen` に登録済みです（デモ ID: `drag-and-track`）。カタログ一覧から開けます。
 
 :::note info
-このドラフトの時点で、`:app:assembleDebug` のビルド成功までは確認済みですが、実機でのドラッグ操作・軌跡描画・スクショ／画面録画は未実施です（TODO プレースホルダを入れてあります）。特に Open Mobile Maps 側は OpenGL ES 3.2 対応の実機で確認してください。
+このドラフトの時点で、`:app:assembleDebug` のビルド成功までは確認済みです。代表スクリーンショットと画面録画（`screenshots/demo-drag-and-track.png` / `.mp4`）はヘッドレスエミュレータで取得済みですが、実機でのドラッグ操作・軌跡描画は未実施です。特に Open Mobile Maps 側は OpenGL ES 3.2 対応の実機で確認してください。
 :::
 
 # 結論：使った API（MapConductor 1.3.1 で確認したこと）
@@ -202,8 +201,12 @@ private fun StatusPanel(
 }
 ```
 
-<!-- TODO: ドラッグ中のスクショ（座標表示が変わっていることが分かるもの） -->
-![TODO: マーカードラッグ中（MapLibre）](screenshots/issue-8-drag-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-drag-and-track.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![Drag & Track 画面の初期表示（エミュレータ撮影）](screenshots/demo-drag-and-track.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+[▶ 動作動画（MP4）](screenshots/demo-drag-and-track.mp4)
 
 ## ドラッグ非対応だった場合の代替
 
@@ -313,8 +316,9 @@ fun appendTrail(point: GeoPoint) {
 「軌跡クリア」は `trailState.points = emptyList()` にするだけです。空リストは 2 点未満として描画されないため、地図上から線が消えます。マーカーの位置はそのまま残ります。
 
 <!-- TODO: 周回中の軌跡スクショと、軌跡クリア後のスクショ -->
-![TODO: 擬似 GPS 再生中（MapLibre）](screenshots/issue-8-track-maplibre.png)
-![TODO: 軌跡クリア後（MapLibre）](screenshots/issue-8-track-cleared-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 擬似 GPS 再生中（MapLibre） （予定ファイル: `screenshots/issue-8-track-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 軌跡クリア後（MapLibre） （予定ファイル: `screenshots/issue-8-track-cleared-maplibre.png`）
 
 <!-- TODO: 画面録画（10〜15秒）。再生 → 軌跡が伸びる → ドラッグで座標が変わる、の流れ -->
 [TODO: 画面録画 issue-8-drag-and-track.mp4]
@@ -356,7 +360,8 @@ Open Mobile Maps は OpenGL ES 3.2 対応の実機が必要です。Mac のエ�
 
 # スクショ・録画の差し込みリスト
 
-- [ ] `screenshots/issue-8-drag-maplibre.png` — ドラッグ中の座標表示（MapLibre）
+
+- [x] `screenshots/demo-drag-and-track.png` — ドラッグ中の座標表示（MapLibre）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-8-track-maplibre.png` — 擬似 GPS 再生中で軌跡が伸びている状態（MapLibre）
 - [ ] `screenshots/issue-8-track-cleared-maplibre.png` — 軌跡クリア後
 - [ ] `screenshots/issue-8-drag-openmobilemaps.png` — ドラッグ中（Open Mobile Maps）
@@ -374,7 +379,7 @@ Open Mobile Maps は OpenGL ES 3.2 対応の実機が必要です。Mac のエ�
 - **ドラッグ可能なマーカーはタイル描画の対象外です。** 大量マーカーと併用しても、ドラッグ対象だけがネイティブマーカーとして残ります。
 - **`clickable = false` のポリラインはタップを透過します。** 軌跡の下の地図をタップしたい場合はこれを指定します。`clickable` は `fingerPrint` に含まれないため、切り替えても線が作り直されません。
 - **Open Mobile Maps の capability 宣言は「できないこと」を書くためのものです。** `MarkerDrag = Supported` が宣言されているのは OMM だけですが、MapLibre 側に宣言が無い＝動かない、ではありません（`Unknown`）。
-- **このサンプル画面は `MainActivity` / `CatalogScreen` に未配線です。** 他作業との競合を避けるため、ブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `drag-and-track`）。カタログ一覧から開けます。
 - **ビルドには Android SDK が必要です。** この環境では `ANDROID_HOME=/Users/saitoujou/Library/Android/sdk` を明示して実行しました。
 
 # 動作確認

@@ -15,8 +15,10 @@
 
 この記事では MapConductor 1.3.1（MapLibre 13.4.1 / Open Mobile Maps 4.0.0）の AAR とソースを読み、**キャッシュ・オフライン関連 API がどこまで公開されているか**を整理したうえで、オンライン／オフラインをリアルタイム表示しながら「既閲覧エリア（東京駅）」と「未閲覧エリア（大阪・札幌・那覇）」をワンタップで行き来できる検証画面 `OfflineCacheScreen.kt` を作ります。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: オンライン状態の検証画面（MapLibre、東京駅 z16）](screenshots/issue-20-offline-cache-online.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-offline-cache.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![オンライン状態の検証画面（MapLibre、東京駅 z16・エミュレータ撮影）](screenshots/demo-offline-cache.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/OfflineCacheScreen.kt`
@@ -40,7 +42,7 @@
 | プロバイダ切替 | MapLibre ↔ Open Mobile Maps。切替時にカメラ位置を引き継ぎ |
 | 擬似オフライン | MapLibre のみ `MapLibre.setConnected(false)` で機内モードを再現（画面離脱時に `null` へ戻す） |
 
-`CatalogScreen.kt` は他 Issue とコンフリクトしやすいため、この画面はカタログへは接続していません。動作確認時は `OfflineCacheScreen()` を一時的にエントリへ追加するか、`@Preview` から開いてください。
+この画面は `CatalogScreen` に登録済みです（デモ ID: `offline-cache`）。カタログ一覧から開けます。
 
 # 調査: 1.3.1 の AAR で確認したこと
 
@@ -281,9 +283,9 @@ fun offlineProbeHitsOnlyVisitedPresets() {
 | アプリ再起動後 | ambient cache が残っていれば表示されうる | 同上 |
 
 <!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: 機内モードで既閲覧エリア（東京駅）を表示したところ](screenshots/issue-20-offline-cache-airplane-hit.png)
+> 📷 未撮影（実機撮影待ち）: 機内モードで既閲覧エリア（東京駅）を表示したところ （予定ファイル: `screenshots/issue-20-offline-cache-airplane-hit.png`）
 
-![TODO: 機内モードで未閲覧エリア（札幌駅）を表示したところ](screenshots/issue-20-offline-cache-airplane-miss.png)
+> 📷 未撮影（実機撮影待ち）: 機内モードで未閲覧エリア（札幌駅）を表示したところ （予定ファイル: `screenshots/issue-20-offline-cache-airplane-miss.png`）
 
 # 検証記録（実機で埋める）
 

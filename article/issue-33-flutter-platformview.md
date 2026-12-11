@@ -25,10 +25,10 @@ Flutter アプリから Android ネイティブの地図を使いたい場面は
 - ユニットテスト（本リポジトリでビルド・テスト済み）: `app/src/test/java/com/example/mapconductorprc/bridge/FlutterMapBridgeTest.kt`
 - Flutter アプリ側のグルーコード（Kotlin / Dart）: 本記事に全文を掲載。実 Flutter アプリの `android/` と Dart 側に貼る想定です
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: Flutter 画面に埋め込んだ MapConductor の地図とマーカー](screenshots/issue-33-flutter-map.png)
+<!-- スクリーンショット未撮影。Flutter アプリ側のグルーコードは本リポジトリに含まれないため、実アプリでの撮影は未取得。 -->
+> 📷 未撮影（実機撮影待ち）: Flutter 画面に埋め込んだ MapConductor の地図とマーカー （予定ファイル: `screenshots/issue-33-flutter-map.png`）
 
-![TODO: MapLibre から Open Mobile Maps へ切り替えた状態](screenshots/issue-33-flutter-provider.png)
+> 📷 未撮影（実機撮影待ち）: MapLibre から Open Mobile Maps へ切り替えた状態 （予定ファイル: `screenshots/issue-33-flutter-provider.png`）
 
 :::note info
 このドラフトの時点で、`ANDROID_HOME=... ./gradlew :app:testDebugUnitTest :app:assembleDebug` は成功しています（新規22ケースを含む全テスト通過）。このサンプルアプリ自体は純粋な Android アプリで Flutter エンジンを持たないため、記事後半の Kotlin グルーと Dart コードは**このリポジトリには含まれていません**。コンパイルとテストが済んでいるのはプロトコルと状態ブリッジ（`FlutterMapBridge.kt`）までで、グルーは実 Flutter アプリ側で動かすレファレンス実装です。スクリーンショットもプレースホルダで、実機撮影は未取得です。

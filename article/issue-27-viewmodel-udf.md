@@ -22,12 +22,14 @@ MapConductor のデモ画面はこれまで、`remember { mutableStateOf(...) }`
 - ViewModel: `app/src/main/java/com/example/mapconductorprc/demos/UdfMapViewModel.kt`
 - ユニットテスト: `app/src/test/java/com/example/mapconductorprc/demos/UdfMapViewModelTest.kt`
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: スポット一覧と選択中マーカー、フィルタチップを備えた UDF デモ画面](screenshots/issue-27-udf-main.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-udf-architecture.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![スポット一覧と選択中マーカー、フィルタチップを備えた UDF デモ画面（エミュレータ撮影）](screenshots/demo-udf-architecture.png)
 
-![TODO: プロバイダ切替後（Open Mobile Maps）の画面](screenshots/issue-27-udf-provider.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: 画面回転後も選択・フィルタ・カメラログが残る様子](screenshots/issue-27-udf-rotation.png)
+> 📷 未撮影（実機撮影待ち）: プロバイダ切替後（Open Mobile Maps）の画面 （予定ファイル: `screenshots/issue-27-udf-provider.png`）
+
+> 📷 未撮影（実機撮影待ち）: 画面回転後も選択・フィルタ・カメラログが残る様子 （予定ファイル: `screenshots/issue-27-udf-rotation.png`）
 
 :::note info
 このドラフトの時点で、`ANDROID_HOME=... ./gradlew :app:testDebugUnitTest :app:assembleDebug` は成功しています（新規12ケースを含む全188テスト通過）。スクリーンショットはプレースホルダで、実機撮影は未取得です。また制約により `CatalogScreen.kt` / `MainActivity.kt` には接続していないため、動作確認時は `UdfArchitectureScreen()` を一時的にエントリへ追加してください。

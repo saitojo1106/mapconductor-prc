@@ -15,12 +15,14 @@
 - MapLibre と Open Mobile Maps を切り替えても、基準地点・絞り込み・カメラ位置を引き継ぐ
 - 計算とデータ検証は画面から切り離した純粋ロジックに寄せ、JVM ユニットテスト 14 ケースで固定する
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須です。 -->
-![TODO: 防災マップ全景（4カテゴリ色分けマーカーと誘導線）](screenshots/issue-23-disaster-map-overview.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-disaster-map.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![防災マップ全景（4カテゴリ色分けマーカーと誘導線・エミュレータ撮影）](screenshots/demo-disaster-map.png)
 
-![TODO: カテゴリ絞り込み（避難所とAEDだけを表示）](screenshots/issue-23-disaster-map-filter.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: 最寄り避難先パネル（距離・徒歩目安・近くの避難先 上位3件）](screenshots/issue-23-disaster-map-nearest.png)
+> 📷 未撮影（実機撮影待ち）: カテゴリ絞り込み（避難所とAEDだけを表示） （予定ファイル: `screenshots/issue-23-disaster-map-filter.png`）
+
+> 📷 未撮影（実機撮影待ち）: 最寄り避難先パネル（距離・徒歩目安・近くの避難先 上位3件） （予定ファイル: `screenshots/issue-23-disaster-map-nearest.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/DisasterMapScreen.kt`
@@ -29,7 +31,7 @@
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/DisasterMapLogicTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。`:app:testDebugUnitTest`（防災ロジックの14ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機でのタップ操作・Open Mobile Maps 側の描画・assets JSON の実機読み込みは未確認です。また、本画面はカタログ（`CatalogScreen.kt`）への登録作業とは切り離して作成しています。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（絞り込み・最寄りパネル・OMM の実機カットは未撮影）。`:app:testDebugUnitTest`（防災ロジックの14ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機でのタップ操作・Open Mobile Maps 側の描画・assets JSON の実機読み込みは未確認です。本画面は `CatalogScreen` に登録済みです（デモ ID: `disaster-map`）。
 :::
 
 :::warning

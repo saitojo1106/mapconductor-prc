@@ -13,6 +13,8 @@ M5Stack Core2 + GPS Unit から現在地・方位・機嫌・セリフを 1 秒�
 
 M5Stack Basic / Gray の Port C は GPIO16/17 です。スケッチ冒頭の `GPS_RX_PIN` / `GPS_TX_PIN` を基板に合わせて変更してください。GPS Unit の UART は 9600bps 固定です。
 
+> Port C の 5V は本体の USB 給電に依存します。GPS の起動電流で電圧が落ちる場合は、外部 5V 電源を使い GND を共通化してください。UART のロジックレベルは 3.3V 前提です。
+
 ## ライブラリ
 
 Arduino IDE のライブラリマネージャから次を入れます。
@@ -62,23 +64,28 @@ Nordic UART Service 互換です。
 | TX（Notify） | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E` |
 | RX（Write） | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E` |
 
-デバイス名は `StackChan-Walk`。`BLEDevice::setMTU(517)` を呼んでいますが、環境によっては Notify が 20 バイト単位に分割されます。受信側は次のように **バッファへ連結してから JSON として解釈**してください。
+デバイス名は `StackChan-Walk`。`BLEDevice::setMTU(517)` を呼んでいますが、環境によっては Notify が 20 バイト単位に分割されます。しかも 20 バイト境界は UTF-8 の途中に落ちる可能性があるため、**受信側は文字列ではなくバイト列で連結し、パケット全体が揃ってから UTF-8 デコード**してください。ファームウェア側でも文字境界に合わせて分割していますが、受信側は二重に防御しておくのが安全です。
 
 ```kotlin
 // Android 側の受け取りイメージ
-private val receiveBuffer = StringBuilder()
+private val receiveBuffer = ByteArrayOutputStream()
 
 fun onNotify(bytes: ByteArray) {
-    receiveBuffer.append(String(bytes, Charsets.UTF_8))
-    // 日本語は UTF-8 で複数バイトに分かれるため、末尾が '}' のときだけ確定させる
-    if (receiveBuffer.endsWith("}")) {
-        val packet = receiveBuffer.toString()
-        receiveBuffer.clear()
-        val result = parseStackChanPacket(packet)
-        // result を StackChanWalkState.receive(...) へ渡す
-    }
+    receiveBuffer.write(bytes)
+    val buffered = receiveBuffer.toByteArray()
+    // JSON の終端 '}' は ASCII なので、バイト列のまま探してよい。
+    val end = buffered.indexOf('}'.code.toByte())
+    if (end < 0) return
+    val packet = buffered.copyOfRange(0, end + 1).toString(Charsets.UTF_8)
+    val rest = buffered.copyOfRange(end + 1, buffered.size)
+    receiveBuffer.reset()
+    receiveBuffer.write(rest)
+    val result = parseStackChanPacket(packet)
+    // result を StackChanWalkState.receive(...) へ渡す
 }
 ```
+
+`String(bytes, Charsets.UTF_8)` を Notify ごとに呼ぶと、日本語が分割された瞬間に U+FFFD（置換文字）へ化けて JSON パースが失敗します。
 
 ## WebSocket
 

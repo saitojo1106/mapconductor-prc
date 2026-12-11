@@ -14,10 +14,12 @@
 - Good 側の工夫：`remember` で `MarkerState` とラムダを安定化、`derivedStateOf` でズーム帯だけを見る、カメラ座標はリーフスコープに閉じ込める
 - MapLibre ↔ Open Mobile Maps の切り替えとカメラ引き継ぎ
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。 -->
-![TODO: 画面全体（Bad モード、カウンタが増えている）](screenshots/issue-26-recomposition-opt-bad.png)
-<!-- TODO: 同じ操作を Good モードで撮影する。 -->
-![TODO: 画面全体（Good モード、カウンタが止まっている）](screenshots/issue-26-recomposition-opt-good.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-recomposition-opt.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![画面全体（Bad モード、カウンタが増えている・エミュレータ撮影）](screenshots/demo-recomposition-opt.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+> 📷 未撮影（実機撮影待ち）: 画面全体（Good モード、カウンタが止まっている） （予定ファイル: `screenshots/issue-26-recomposition-opt-good.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/RecompositionOptScreen.kt`
@@ -188,9 +190,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 - **`derivedStateOf` は「丸めた結果が変わったとき」だけ下流へ伝えます。** ズーム帯のような表示には効きますが、生の座標が欲しいリーフには不要です。使い分けがポイントです。
 - **カタログ登録は別コミット。** この画面は `CatalogScreen.kt` を触らない制約で実装しているため、一覧への追加はカタログ側の変更で行います。
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-26-recomposition-opt-bad.png` — Bad モードでドラッグ後の画面（カウンタが全スコープで増えている）
+- [x] `screenshots/demo-recomposition-opt.png` — Bad モードでドラッグ後の画面（カウンタが全スコープで増えている）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-26-recomposition-opt-good.png` — Good モードでドラッグ後の画面（カウンタが止まり、座標リーフだけ更新）
 - [ ] `screenshots/issue-26-recomposition-opt-marker.png` — Good モードでマーカー選択（MapView だけ増え、吹き出し表示）
 - [ ] `screenshots/issue-26-recomposition-opt-openmobilemaps.png` — Open Mobile Maps へ切り替え（カメラ引き継ぎ確認）

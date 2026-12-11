@@ -63,6 +63,7 @@ BLEServer *bleServer = nullptr;
 BLECharacteristic *txCharacteristic = nullptr;
 bool bleConnected = false;
 bool wsConnected = false;
+bool wsConfigured = false;
 
 unsigned long lastSendAt = 0;
 unsigned long lastWifiAttemptAt = 0;
@@ -157,14 +158,17 @@ void connectWifi() {
 
 void ensureWebSocket() {
   if (WiFi.status() != WL_CONNECTED) return;
-  if (wsConnected) return;
+  if (wsConnected || wsConfigured) return;
   unsigned long now = millis();
   if (now - lastWsAttemptAt < WS_RETRY_MS) return;
   lastWsAttemptAt = now;
 
+  // begin() は 1 回だけ呼ぶ。繰り返し呼ぶとクライアント状態が初期化され、
+  // 再接続待ちの間にハンドシェイクをやり直してしまう。
   webSocket.begin(WS_HOST, WS_PORT, WS_PATH);
   webSocket.onEvent(onWebSocketEvent);
   webSocket.setReconnectInterval(WS_RETRY_MS);
+  wsConfigured = true;
   Serial.println("[WS] connecting...");
 }
 
@@ -269,9 +273,7 @@ void escapeJson(const char *source, char *destination, size_t destinationSize) {
   destination[out] = '\0';
 }
 
-void buildPacket() {
-  int battery = readBatteryPercent();
-  const char *mood = chooseMood(battery);
+void buildPacket(const char *mood, int battery) {
   if (millis() - lastSpeechAt > 8000) {
     lastSpeechAt = millis();
     speechStep++;
@@ -281,7 +283,7 @@ void buildPacket() {
   char escapedSpeech[220];
   escapeJson(speech, escapedSpeech, sizeof(escapedSpeech));
 
-  snprintf(
+  int written = snprintf(
       jsonPacket,
       sizeof(jsonPacket),
       "{\"lat\":%.6f,\"lng\":%.6f,\"heading\":%.1f,\"mood\":\"%s\",\"speech\":\"%s\",\"battery\":%d}",
@@ -291,17 +293,35 @@ void buildPacket() {
       mood,
       escapedSpeech,
       battery);
+  if (written < 0 || static_cast<size_t>(written) >= sizeof(jsonPacket)) {
+    // 途中で切れた JSON は受信側で必ずパース失敗になる。送らずに捨てる。
+    jsonPacket[0] = '\0';
+    Serial.println("[JSON] packet overflow, skipped");
+  }
+}
+
+// Notify の分割位置が UTF-8 の途中に落ちると、受信側が Notify 単位で
+// String 化したときに日本語が壊れる。境界を文字の先頭まで戻す。
+size_t nextChunkSize(const char *text, size_t length, size_t offset) {
+  size_t chunk = length - offset;
+  if (chunk > BLE_CHUNK_BYTES) chunk = BLE_CHUNK_BYTES;
+  while (chunk > 1 &&
+         (static_cast<unsigned char>(text[offset + chunk]) & 0xC0) == 0x80) {
+    chunk--;
+  }
+  return chunk;
 }
 
 void sendOverBle() {
   if (!bleConnected || txCharacteristic == nullptr) return;
   size_t length = strlen(jsonPacket);
-  for (size_t offset = 0; offset < length; offset += BLE_CHUNK_BYTES) {
-    size_t chunk = length - offset;
-    if (chunk > BLE_CHUNK_BYTES) chunk = BLE_CHUNK_BYTES;
+  if (length == 0) return;
+  for (size_t offset = 0; offset < length;) {
+    size_t chunk = nextChunkSize(jsonPacket, length, offset);
     txCharacteristic->setValue(
         reinterpret_cast<uint8_t *>(jsonPacket + offset), chunk);
     txCharacteristic->notify();
+    offset += chunk;
     delay(BLE_CHUNK_DELAY_MS);
   }
 }
@@ -356,16 +376,21 @@ void loop() {
       M5.Display.setTextColor(TFT_YELLOW, TFT_BLACK);
       M5.Display.setTextSize(2);
       M5.Display.println("Waiting for GPS...");
+      delay(100);
       return;
     }
 
-    buildPacket();
-    sendOverBle();
-    if (wsConnected) {
-      webSocket.sendTXT(jsonPacket);
+    const int battery = readBatteryPercent();
+    const char *mood = chooseMood(battery);
+    buildPacket(mood, battery);
+    if (jsonPacket[0] != '\0') {
+      sendOverBle();
+      if (wsConnected) {
+        webSocket.sendTXT(jsonPacket);
+      }
+      Serial.println(jsonPacket);
     }
-    drawStatus(chooseMood(readBatteryPercent()), readBatteryPercent());
-    Serial.println(jsonPacket);
+    drawStatus(mood, battery);
   }
 
   delay(5);

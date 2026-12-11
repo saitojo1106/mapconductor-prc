@@ -9,8 +9,7 @@
 
 MapConductor 1.3.1 では、ヒートマップは別モジュール `com.mapconductor:heatmap`（出典リポジトリは [MapConductor/android-heatmap](https://github.com/MapConductor/android-heatmap)）として提供されています。本記事では、BOM 1.3.1 の確認から、東京駅〜銀座〜新宿・渋谷周辺の疑似データでヒートマップを描くサンプル画面 `HeatmapScreen.kt` の作成、半径・不透明度・グラデーションの切り替え、そしてプロバイダ間での挙動差の確認ポイントまでを整理します。
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity に配線していません（他作業との競合回避のため）。
-     記事公開前に配線して実機でスクショを撮り、下のプレースホルダを差し替えてください。 -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-heatmap.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
 
 # 結論：いまの実装で言えること
 
@@ -21,7 +20,7 @@ MapConductor 1.3.1 では、ヒートマップは別モジュール `com.mapcond
 | 点データ | 東京駅・銀座・新宿・原宿・渋谷の5クラスタ、計330点の疑似データ（固定シード） |
 | UI から切り替えられるもの | 半径（12 / 20 / 35 / 50px）、不透明度（0.4 / 0.7 / 1.0）、グラデーション（既定 / 青→赤 / 暖色）＋凡例バー |
 | プロバイダ切り替え | MapLibre ↔ Open Mobile Maps、カメラ位置を引き継ぎ（前回までの画面と同じ方式） |
-| 実機での最終確認 | スクショ撮影と下記「プロバイダ間で見比べるポイント」のチェックは TODO |
+| 実機での最終確認 | 代表スクショは撮影済み（ヘッドレスエミュレータ）。下記「プロバイダ間で見比べるポイント」と OMM の実機確認は TODO |
 
 描画の仕組みは、MapLibre のネイティブなヒートマップレイヤーでも Open Mobile Maps の同等機能でもありません。**PNG タイルをローカルで生成し、`RasterLayer` として両プロバイダに渡す**方式です。この点がプロバイダ差を考えるうえで重要になります（後述）。
 
@@ -231,8 +230,10 @@ HeatmapGradientMode.entries.forEach { mode ->
 | 青→赤 | 0.0 透明な青 → 0.25 青 → 0.5 シアン → 0.68 緑 → 0.84 黄 → 1.0 赤 | 強弱の段階が読みやすい定番構成。HSV 補間の効きも分かる |
 | 暖色 | 0.0 透明な橙 → 0.4 橙 → 0.75 朱 → 1.0 暗赤 | 単色系で「薄い→濃い」だけを見たいとき |
 
-<!-- TODO: パラメータを切り替えたスクショ（半径 50px / 不透明度 0.4 / 青→赤） -->
-![TODO: 半径50px・青→赤グラデーション（MapLibre）](screenshots/issue-4-heatmap-radius50-traffic-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-heatmap.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![ヒートマップ画面（既定パラメータ・エミュレータ撮影）](screenshots/demo-heatmap.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 ## プロバイダ切り替えとカメラ引き継ぎ
 
@@ -268,15 +269,16 @@ Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応
 
 # スクショ差し込みリスト
 
-- [ ] `screenshots/issue-4-heatmap-default-maplibre.png` — 既定パラメータ（半径20px / 不透明度0.7 / 既定グラデーション、MapLibre）
+
+- [x] `screenshots/demo-heatmap.png` — 既定パラメータ（半径20px / 不透明度0.7 / 既定グラデーション、MapLibre）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-4-heatmap-default-openmobilemaps.png` — 同じ条件・同じカメラ位置（Open Mobile Maps）
 - [ ] `screenshots/issue-4-heatmap-radius50-traffic-maplibre.png` — 半径50px・青→赤（半径が効く様子）
 - [ ] `screenshots/issue-4-heatmap-opacity04-warm-maplibre.png` — 不透明度0.4・暖色（薄い側の見え方と凡例）
 - [ ] `screenshots/issue-4-heatmap-zoomed-maplibre.png` — ズームインした状態（512pxタイルの滲み・再描画の追いつき）
 
-![TODO: 既定パラメータ（MapLibre）](screenshots/issue-4-heatmap-default-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 既定パラメータ（MapLibre） （予定ファイル: `screenshots/issue-4-heatmap-default-maplibre.png`）
 
-![TODO: 同一条件（Open Mobile Maps）](screenshots/issue-4-heatmap-default-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 同一条件（Open Mobile Maps） （予定ファイル: `screenshots/issue-4-heatmap-default-openmobilemaps.png`）
 
 # ハマりどころ・注意
 
@@ -286,7 +288,7 @@ Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応
 - **グラデーションの色は Android `Color` の Int です。** Compose の `Color` を渡すと型が合いません。停止点は自動でソートされますが、位置は 0.0〜1.0 の範囲必須で、空のリストは例外になります。
 - **不透明度だけ変えるのは軽く、半径とグラデーションは重いです。** 不透明度は `RasterLayerState.opacity` の更新だけで済みますが、半径・グラデーション・`maxIntensity` が変わると `Dispatchers.Default` でタイルの再描画が走ります。スライダーで連続的に変えると連発するので、ボタンで離散的に切り替える形にしています。
 - **自動正規化ではズームで色の意味が変わります。** ズームをまたいで濃淡を厳密に比べたい場合は `maxIntensity` を固定してください。
-- **このサンプル画面は `MainActivity` に未配線です。** 他作業との競合を避けるためブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログ画面と切り替えて表示できるようにしてください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `heatmap`）。カタログ一覧から開けます。
 
 # 動作確認
 
@@ -298,7 +300,7 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:assembleDebug
 - 追加した依存：`com.mapconductor:heatmap`（BOM 1.3.1 の制約で解決、バージョン直書きなし）
 - 追加したファイル：`HeatmapScreen.kt`、本記事ドラフト
 - 編集していないファイル：`CatalogScreen.kt`、`MainActivity.kt`、`HelloMapScreen.kt`
-- 未確認：実機スクショと上記プロバイダ比較表（TODO）
+- 未確認：OMM の実機スクショと上記プロバイダ比較表（TODO）。代表カットは `screenshots/demo-heatmap.png` で撮影済み
 
 # まとめ
 

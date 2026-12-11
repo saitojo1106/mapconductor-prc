@@ -16,8 +16,10 @@
 
 を1画面 `CameraEventsScreen.kt` にまとめました。API は Maven Central の `1.3.1` の AAR とタグ `1.3.1` のソースで確認したものだけを使っています（新しい資料の API が 1.3.1 に無い、という落とし穴は過去記事でも踏んでいます）。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: カメラ／イベント画面全体（MapLibre）](screenshots/issue-7-camera-events-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-camera-events.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![カメラ／イベント画面全体（MapLibre・エミュレータ撮影）](screenshots/demo-camera-events.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/CameraEventsScreen.kt`
@@ -253,10 +255,11 @@ Text(String.format(Locale.US, "ズーム %.2f / チルト %.1f° / ベアリン�
 :::
 
 <!-- TODO: 実機で両プロバイダのカウンタを撮影し、上の「要実機確認」を確定させる -->
-![TODO: MapLibre でプリセット移動後のカウンタ表示](screenshots/issue-7-camera-events-counter-maplibre.png)
-![TODO: Open Mobile Maps で同じ操作後のカウンタ表示](screenshots/issue-7-camera-events-counter-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: MapLibre でプリセット移動後のカウンタ表示 （予定ファイル: `screenshots/issue-7-camera-events-counter-maplibre.png`）
 
-## スクショ差し込みリスト（TODO）
+> 📷 未撮影（実機撮影待ち）: Open Mobile Maps で同じ操作後のカウンタ表示 （予定ファイル: `screenshots/issue-7-camera-events-counter-openmobilemaps.png`）
+
+## スクショ差し込みリスト
 
 - [ ] `screenshots/issue-7-camera-events-maplibre.png` — 画面全体（MapLibre）
 - [ ] `screenshots/issue-7-camera-events-openmobilemaps.png` — 同一カメラ位置（Open Mobile Maps）
@@ -293,7 +296,7 @@ Text(String.format(Locale.US, "ズーム %.2f / チルト %.1f° / ベアリン�
 - **カメライベントの回数はプロバイダ依存です。** 特に `onCameraMoveStart` / `onCameraMoveEnd` は発火元そのものが違います。回数を前提にしたロジックは実機で確かめてから書いてください。
 - **チルトの上限は画面側で抑えています。** この画面は `0〜60` に `coerceIn` しています。ライブラリ側でも最大 60° の定数（`MAX_TILT_DEGREES`、負チルト時の換算）があります。
 - **ベアリングは 0〜360 にラップしましょう。** `(current.bearing + 45.0).mod(360.0)` のように正規化しないと、画面表示もプロバイダへの受け渡しも想定外の値になります。
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です**（他作業との競合回避のため）。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `camera-events`）。カタログ一覧から開けます。
 - **Open Mobile Maps のスクショは実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります。
 
 # 動作確認

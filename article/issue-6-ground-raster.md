@@ -12,14 +12,13 @@
 
 この2つを使って、国土地理院の公開タイル（標準地図・淡色地図・全国最新写真シームレス）を切り替え、不透明度を調整できる画面と、東京駅〜皇居エリアに自作の画像オーバーレイを重ねて表示／非表示と不透明度を切り替える画面を1つにまとめました。
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity / CatalogScreen に配線していません（他作業との競合回避のため）。
-     記事公開前に配線してスクショを取り、差し替え用 URL に置き換えてください。 -->
+この画面は `CatalogScreen` に登録済みです（デモ ID: `ground-raster`）。カタログ一覧から開けます。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/GroundRasterScreen.kt`
 
 :::note info
-このドラフトの時点で、ビルドは確認済みですが、実機でのスクショと表示確認は未実施です（TODO プレースホルダを入れてあります）。特に Open Mobile Maps 側のラスター／GroundImage 表示は、公開前に実機（OpenGL ES 3.2 対応端末）で確認してください。
+このドラフトの時点で、ビルドは確認済みです。代表スクリーンショットはヘッドレスエミュレータで撮影済みですが、実機での表示確認は未実施です。特に Open Mobile Maps 側のラスター／GroundImage 表示は、公開前に実機（OpenGL ES 3.2 対応端末）で確認してください。
 :::
 
 # 結論：使った API（MapConductor 1.3.1 で確認したこと）
@@ -183,10 +182,14 @@ val mapContent: @Composable MapViewScope.() -> Unit = {
 }
 ```
 
-<!-- TODO: RasterLayer 切り替え（標準地図／淡色地図／写真）のスクショ -->
-![TODO: 地理院タイル（標準地図）](screenshots/issue-6-gsi-std-maplibre.png)
-![TODO: 地理院タイル（淡色地図）](screenshots/issue-6-gsi-pale-maplibre.png)
-![TODO: 地理院タイル（写真）](screenshots/issue-6-gsi-photo-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-ground-raster.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![地理院タイル（標準地図・エミュレータ撮影）](screenshots/demo-ground-raster.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+> 📷 未撮影（実機撮影待ち）: 地理院タイル（淡色地図） （予定ファイル: `screenshots/issue-6-gsi-pale-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 地理院タイル（写真） （予定ファイル: `screenshots/issue-6-gsi-photo-maplibre.png`）
 
 ## 出典（クレジット）の注意点
 
@@ -300,9 +303,11 @@ onClick = { event ->
 ```
 
 <!-- TODO: GroundImage 表示／非表示と不透明度のスクショ -->
-![TODO: GroundImage 表示中（MapLibre）](screenshots/issue-6-ground-image-maplibre.png)
-![TODO: GroundImage 非表示（MapLibre）](screenshots/issue-6-ground-image-off-maplibre.png)
-![TODO: GroundImage 表示中（Open Mobile Maps）](screenshots/issue-6-ground-image-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: GroundImage 表示中（MapLibre） （予定ファイル: `screenshots/issue-6-ground-image-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: GroundImage 非表示（MapLibre） （予定ファイル: `screenshots/issue-6-ground-image-off-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: GroundImage 表示中（Open Mobile Maps） （予定ファイル: `screenshots/issue-6-ground-image-openmobilemaps.png`）
 
 # プロバイダ切り替えとカメラ引き継ぎ
 
@@ -321,8 +326,9 @@ LaunchedEffect(useOpenMobileMaps) {
 1.3.1 の AAR には、MapLibre 側（`for-maplibre`）にも Open Mobile Maps 側（`for-openmobilemaps`）にも `RasterLayer` / `GroundImage` のコントローラーとレンダラーが含まれていました（MapLibre: `MapLibreRasterLayerController` / `MapLibreGroundImageController`、Open Mobile Maps: `OpenMobileMapsRasterLayerController` / `OpenMobileMapsGroundImageController`）。ただし Open Mobile Maps の capability 宣言（`OpenMobileMapsCapabilities`）には RasterLayer / GroundImage の明示的な Supported 宣言はありませんでした。同じ UI のままでも、実機でタイルの読み込み・帰属表示・GroundImage の貼り方が両プロバイダでどう出るかは、スクショで確認する項目として残しています（TODO）。
 
 <!-- TODO: 同一カメラ位置で両プロバイダ並べたスクショ -->
-![TODO: 同一カメラ位置（MapLibre）](screenshots/issue-6-same-camera-maplibre.png)
-![TODO: 同一カメラ位置（Open Mobile Maps）](screenshots/issue-6-same-camera-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（MapLibre） （予定ファイル: `screenshots/issue-6-same-camera-maplibre.png`）
+
+> 📷 未撮影（実機撮影待ち）: 同一カメラ位置（Open Mobile Maps） （予定ファイル: `screenshots/issue-6-same-camera-openmobilemaps.png`）
 
 :::note warn
 Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があります。Mac のエミュレータでは地図が真っ白になるため、この画面のスクショも実機で撮る前提です。
@@ -330,7 +336,8 @@ Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があ
 
 # スクショ差し込みリスト
 
-- [ ] `screenshots/issue-6-gsi-std-maplibre.png` — 標準地図（不透明度 100%）
+
+- [x] `screenshots/demo-ground-raster.png` — 標準地図（不透明度 100%）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-6-gsi-pale-maplibre.png` — 淡色地図＋GroundImage
 - [ ] `screenshots/issue-6-gsi-photo-maplibre.png` — 写真（シームレス）
 - [ ] `screenshots/issue-6-ground-image-maplibre.png` — GroundImage 表示中
@@ -349,7 +356,7 @@ Open Mobile Maps は OpenGL ES 3.2 対応端末（実機）で撮る必要があ
 - **`GeoRectBounds.center` と `GroundImageEvent.clicked` は nullable です。** そのまま触るとコンパイルエラーになります（実際にビルドで止まりました）。
 - **画像のアスペクト比は bounds と揃える必要があります。** GroundImage は矩形に引き伸ばされます。写真などを貼る場合は bounds の縦横比を画像に合わせてください。
 - **出典明記が前提です。** `attributionRules` に渡すだけでなく、画面上に見える形で「地理院タイル（国土地理院）」と出すことを推奨します。タイルごとの条件は地理院タイル一覧で確認してください。
-- **このサンプル画面は `MainActivity` / `CatalogScreen` に未配線です。** 他作業との競合を避けるためブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `ground-raster`）。カタログ一覧から開けます。
 
 # 動作確認
 

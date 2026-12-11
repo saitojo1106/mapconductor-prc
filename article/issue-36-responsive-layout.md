@@ -11,21 +11,23 @@
 
 設計で一番気を使ったのは、**リサイズや回転で MapView を作り直さない**ことです。MapView はネイティブの描画側を持つComposableなので、レイアウト切り替えのたびに再生成されると、カメラ位置だけでなく表示のちらつきや初期化コストを払うことになります。本記事では「状態をどこに置くか」と「MapView の呼び出し場所を動かさないか」でそれを回避する話を中心に書きます。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: スマホ幅（1 ペイン、地図＋下部リスト）](screenshots/issue-36-responsive-compact.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-responsive-layout.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![スマホ幅（1 ペイン、地図＋下部リスト・エミュレータ撮影）](screenshots/demo-responsive-layout.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 <!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: タブレット幅（2 ペイン、左リスト＋右地図）](screenshots/issue-36-responsive-two-pane.png)
+> 📷 未撮影（実機撮影待ち）: タブレット幅（2 ペイン、左リスト＋右地図） （予定ファイル: `screenshots/issue-36-responsive-two-pane.png`）
 
 <!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: 大画面プレビューを ON にしたスマホ幅](screenshots/issue-36-responsive-force-preview.png)
+> 📷 未撮影（実機撮影待ち）: 大画面プレビューを ON にしたスマホ幅 （予定ファイル: `screenshots/issue-36-responsive-force-preview.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/ResponsiveLayoutScreen.kt`
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/ResponsiveLayoutLogicTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。ビルドとユニットテスト（`./gradlew :app:testDebugUnitTest :app:assembleDebug`、ユニットテスト 302 件すべて成功）は通っていますが、実機タブレット・折りたたみ端末でのリサイズ挙動は未取得です。「コードで確認できたこと」と「実機で確かめたいこと」を分けて書いています。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（タブレット幅と大画面プレビューの実機カットは未撮影）。ビルドとユニットテスト（`./gradlew :app:testDebugUnitTest :app:assembleDebug`、ユニットテスト 302 件すべて成功）は通っていますが、実機タブレット・折りたたみ端末でのリサイズ挙動は未取得です。「コードで確認できたこと」と「実機で確かめたいこと」を分けて書いています。
 :::
 
 # 作ったもの

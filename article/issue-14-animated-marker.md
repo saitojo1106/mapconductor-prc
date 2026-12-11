@@ -17,8 +17,12 @@
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/AnimatedMarkerScreen.kt`
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。静止画だけでなく GIF も撮る（アニメーションは静止画では伝わらない）。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: ドロップ／バウンス実行直後の画面（MapLibre）](screenshots/issue-14-animated-marker-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-animated-marker.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![ドロップ／バウンス実行直後の画面（MapLibre・エミュレータ撮影）](screenshots/demo-animated-marker.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+[▶ 動作動画（MP4）](screenshots/demo-animated-marker.mp4)
 
 :::note info
 このドラフトの時点で、ビルドとユニットテスト（補間・イージングの純粋関数）の成功までは確認済みですが、実機でのアニメーション再生・プロバイダ間の見え方の差・GIF は未取得です。「AAR で確認できたこと」と「実機で確かめること」を分けて書いています。後者は本記事末尾の記録表を埋めてから結論を書き直してください。
@@ -265,12 +269,12 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:testDebugUnitTe
 - **初期アニメーションは再登録で再再生されます。** `animation=` は「初回だけ」ではなく「追加されるたび」です。プロバイダ切替や画面の再生成で落下が繰り返されて困る場合は、`animation=` を付けずに `LaunchedEffect` から一度だけ `animate()` します
 - **パルスにアイコン差し替えを使うとキャッシュを毎フレーム叩きます。** 本画面は `CircleState` リング方式にし、アイコンは触りません。アイコン側で呼吸させたい場合はスケールを粗く量子化してください
 - **移動ジョブを `LaunchedEffect` のキーではなく `Job` で持つ意味**は、プロバイダ切替で止めないためです。`LaunchedEffect(useOpenMobileMaps)` の内側で移動ループを回すと、切り替えのたびにキャンセルされてしまいます
-- **この画面は `MainActivity` / `CatalogScreen` に未配線です。** 他作業との競合を避けるため、ブランチでは画面ファイルだけを追加しています。公開前の統合時にカタログへ登録してください
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `animated-marker`）。カタログ一覧から開けます。
 - **Open Mobile Maps の GIF は実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります
 
-# スクショ・GIF 差し込みリスト（TODO）
+# スクショ・GIF 差し込みリスト
 
-- [ ] `screenshots/issue-14-animated-marker-maplibre.png` — 画面全体（MapLibre）。東京駅・秋葉原駅・有楽町の3マーカーと操作パネル
+- [x] `screenshots/demo-animated-marker.png` — 画面全体（MapLibre）。東京駅・秋葉原駅・有楽町の3マーカーと操作パネル（エミュレータ撮影済み）
 - [ ] `screenshots/issue-14-drop.gif` — ドロップ実行直後（上から落下する様子）
 - [ ] `screenshots/issue-14-bounce.gif` — バウンス実行中（跳ねて止まる様子）
 - [ ] `screenshots/issue-14-pulse.gif` — パルス ON（リングの拡大と消滅の繰り返し）

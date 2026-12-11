@@ -16,8 +16,10 @@ MapConductor の吹き出し `InfoBubble` は、最初に触る時点では「�
 
 結論から言うと、**複数同時表示はライブラリ側で標準対応しています**。「1個だけ出す」のはライブラリの制限ではなく、アプリ側が `selectedMarker` を1件だけ保持しているためです。吹き出しは内部の `MutableMap<String, InfoBubbleEntry>` に `marker.id` をキーに登録され、`MapViewBase` が全件を描画します。逆に言えば単一表示にしたい場合は、アプリ側で選択を1件に絞る必要があります（本画面の「単一表示モード」がそれです）。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: InfoBubble 複数表示画面全体（MapLibre）](screenshots/issue-12-infobubble-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-info-bubble.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![InfoBubble 複数表示画面全体（MapLibre・エミュレータ撮影）](screenshots/demo-info-bubble.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/InfoBubbleScreen.kt`
@@ -247,12 +249,12 @@ InfoBubbleCustom(marker = marker, tailOffset = Offset(0.5f, 1.0f)) {
 - **カスタム版に GeoPoint 版はありません。** 座標直接で自描き吹き出しを置きたい場合は、見えないマーカー（ラベルの無いアイコン等）を用意してマーカー版カスタムを使う形になります
 - **吹き出しが画面外に出ると描画されません。** 変換が null（プロバイダ次第）か、クリップの範囲外になると見えなくなります。再表示はカメラを戻すだけです（状態は保持されます）
 - **内容サイズの変化は1フレーム遅れて反映されます。** 吹き出しサイズは `onGloballyPositioned` で実測してアンカー計算するため、`AnimatedVisibility` の展開直後は一瞬ずれてから settle します。実機で気になる場合は記録表の「詳細を開く」行で確認してください
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です**（他作業との競合回避のため）。公開前の統合時にカタログへ登録してください
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `info-bubble`）。カタログ一覧から開けます。
 - **Open Mobile Maps のスクショは実機で撮る必要があります。** Mac のエミュレータでは OpenGL ES 3.2 の要件で真っ白になります
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-12-infobubble-maplibre.png` — 画面全体（MapLibre）。カード型吹き出しの見た目、タグとボタン列
+- [x] `screenshots/demo-info-bubble.png` — 画面全体（MapLibre）。カード型吹き出しの見た目、タグとボタン列（エミュレータ撮影済み）
 - [ ] `screenshots/issue-12-infobubble-multiple.png` — 複数表示モードで3駅分の吹き出しが同時に見える画面
 - [ ] `screenshots/issue-12-infobubble-custom.png` — カスタム型（駅色ベタ塗りカード＋自描きしっぽ）
 - [ ] `screenshots/issue-12-infobubble-expanded.png` — 「詳細」展開アニメーション通過後（詳細文と座標表示、吹き出しが上方向に伸びていること）

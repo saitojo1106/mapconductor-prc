@@ -14,12 +14,16 @@ M5Stack（ｽﾀｯｸﾁｬﾝ）に GPS ユニットを付けて外を歩か�
 - 実機がなくても動きを確認できる **おさんぽシミュレーション再生**
 - MapLibre ↔ Open Mobile Maps の切り替えとカメラ引き継ぎ
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: おさんぽ画面（顔マーカー・吹き出し・軌跡）](screenshots/issue-41-stackchan-walk-initial.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-stackchan-walk.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![おさんぽ画面の初期表示（シミュレーション待機中・エミュレータ撮影）](screenshots/demo-stackchan-walk.png)
 
-![TODO: 再生中の軌跡と機嫌ごとの表情変化](screenshots/issue-41-stackchan-walk-playing.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: JSON 貼り付けダイアログで受信した状態](screenshots/issue-41-stackchan-walk-json.png)
+[▶ 動作動画（MP4）](screenshots/demo-stackchan-walk.mp4)
+
+> 📷 未撮影（実機撮影待ち）: 再生中の軌跡と機嫌ごとの表情変化 （予定ファイル: `screenshots/issue-41-stackchan-walk-playing.png`）
+
+> 📷 未撮影（実機撮影待ち）: JSON 貼り付けダイアログで受信した状態 （予定ファイル: `screenshots/issue-41-stackchan-walk-json.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 
@@ -49,7 +53,7 @@ M5Stack（ｽﾀｯｸﾁｬﾝ）に GPS ユニットを付けて外を歩か�
 | JSON 手動受信 | ダイアログにパケットを貼り付けて同じパイプラインへ投入。ファームウェアなしでパースを確認できる |
 | プロバイダ切替 | MapLibre ↔ Open Mobile Maps。切替時にカメラ位置を引き継ぎ |
 
-`CatalogScreen.kt` は他 Issue とコンフリクトしやすいため、この画面はカタログへは接続していません。動作確認時は `StackChanWalkScreen()` を一時的にエントリへ追加してください。
+この画面は `CatalogScreen` に登録済みです（デモ ID: `stackchan-walk`）。カタログ一覧から開けます。
 
 # パケット仕様
 
@@ -320,23 +324,26 @@ if (hasFix && distanceMeters(lastLat, lastLng, lat, lng) > 1.0) {
 
 ## BLE の MTU と分割
 
-Nordic UART Service 互換の UUID を使い、デバイス名は `StackChan-Walk` です。`BLEDevice::setMTU(517)` を呼んでいますが、環境によっては Notify が 20 バイト単位に分割されます。受信側は **バッファへ連結してから JSON として解釈** してください。
+Nordic UART Service 互換の UUID を使い、デバイス名は `StackChan-Walk` です。`BLEDevice::setMTU(517)` を呼んでいますが、環境によっては Notify が 20 バイト単位に分割されます。20 バイト境界は UTF-8 の途中に落ちることもあるため、ファームウェア側で文字境界に合わせて分割し、受信側も **バイト列のまま連結してから UTF-8 デコード** します。
 
 ```kotlin
-private val receiveBuffer = StringBuilder()
+private val receiveBuffer = ByteArrayOutputStream()
 
 fun onNotify(bytes: ByteArray) {
-    receiveBuffer.append(String(bytes, Charsets.UTF_8))
-    if (receiveBuffer.endsWith("}")) {
-        val packet = receiveBuffer.toString()
-        receiveBuffer.clear()
-        val result = parseStackChanPacket(packet)
-        // result を StackChanWalkState.receive(...) へ
-    }
+    receiveBuffer.write(bytes)
+    val buffered = receiveBuffer.toByteArray()
+    // '}' は ASCII なので、バイト列のまま終端を探してよい。
+    val end = buffered.indexOf('}'.code.toByte())
+    if (end < 0) return
+    val packet = buffered.copyOfRange(0, end + 1).toString(Charsets.UTF_8)
+    receiveBuffer.reset()
+    receiveBuffer.write(buffered, end + 1, buffered.size - end - 1)
+    val result = parseStackChanPacket(packet)
+    // result を StackChanWalkState.receive(...) へ
 }
 ```
 
-日本語は UTF-8 で複数バイトに分かれるため、バイト列の途中で `String` にすると壊れます。Android 側は `BluetoothGattCharacteristic` の値をそのまま連結するか、UTF-8 のデコーダをストリームで使ってください。
+日本語は UTF-8 で複数バイトに分かれるため、Notify ごとに `String` へ変換すると置換文字（U+FFFD）になり、JSON パースが失敗します。`StringBuilder` に文字列として足す実装も同じ理由で避けてください。
 
 ## 機嫌の決め方
 
@@ -416,17 +423,18 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 
 - **`Marshal` 的な JSON 依存**: `org.json` はユニットテストで `Stub!` になるため使えませんでした。フラット JSON 限定のスキャナにしたことで、テストと本番が同じコードを通ります。
 - **停止中の方位**: GPS の `course` は停止時に 0° を返すことがあり、顔が北を向いて固まります。前回位置との差分（1m 以上）を優先しました。
-- **BLE の分割**: `setMTU(517)` だけでは足りず、20 バイト分割を想定した連結が必要です。日本語の途中分割もあるため、バイト列で受けてから UTF-8 デコードします。
+- **BLE の分割**: `setMTU(517)` だけでは足りず、20 バイト分割を想定した連結が必要です。日本語の途中分割もあるため、ファームウェア側で UTF-8 の文字境界に合わせて分割し、受信側もバイト列で受けてから UTF-8 デコードします。
+- **JSON の切り詰め**: `snprintf` はバッファ不足でも書き込んだ分だけ返すため、戻り値が `sizeof(jsonPacket)` 以上なら送信を中止します。閉じ波括弧の無い JSON は受信側で必ず失敗します。
 - **`InfoBubble` の更新**: マーカーの位置だけでなく `walkState` をキーにした `LaunchedEffect` でアイコンと軌跡を更新しないと、表情が古いまま残ります。
 - **軌跡の団子**: 静止時の GPS ノイズをそのまま積むと、1 点に数百点が重なります。1.2m 閾値と「終端だけ更新」で解決しました。
 
 # 制約と今後
 
 - 実機 M5Stack / Android での BLE・WebSocket 接続は未検証です。ファームウェアも Arduino IDE でのビルドは未確認で、リファレンスとして置いています。
-- スクリーンショットは TODO プレースホルダです。
+- 代表スクリーンショットはヘッドレスエミュレータで撮影済みです。実機 M5Stack と接続したカット、Open Mobile Maps 版は未撮影です。
 - 通信クライアントは未実装で、シミュレーションと JSON 貼り付けのみです。実装する場合は BLE の権限フローと、WebSocket の再接続・バックオフを追加してください。
 - 軌跡はメモリ上のみで、永続化していません。長距離を歩くなら間引き（Douglas-Peucker など）とファイル保存が必要です。
-- 本画面はコンフリクト回避のため `CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` へ未登録です。
+- 本画面は `CatalogScreen` に登録済みです（デモ ID: `stackchan-walk`）。カタログ一覧から開けます。
 - 顔 Bitmap は毎受信で作り直しています。1 秒間隔なら問題ありませんが、高頻度化するなら機嫌・方位 15° 刻み・電池 10% 刻みでキャッシュしてください。
 
 # まとめ

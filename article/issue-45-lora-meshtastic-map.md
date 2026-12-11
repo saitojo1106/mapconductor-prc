@@ -17,12 +17,14 @@
 - MapLibre ↔ Open Mobile Maps を切り替えてもカメラ位置を引き継ぐ
 - Android API に依存しない純粋ロジックへ切り出し、JVM ユニットテスト 26 ケースで固定
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: 圏外グループマップ全景（信号品質色分けマーカーとメッシュリンク）](screenshots/issue-45-lora-mesh-overview.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-lora-mesh-map.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![圏外グループマップ全景（信号品質色分けマーカーとメッシュリンク・エミュレータ撮影）](screenshots/demo-lora-mesh-map.png)
 
-![TODO: ノード詳細（InfoBubble に RSSI/SNR・電池・最終受信・ホップ数）](screenshots/issue-45-lora-mesh-node-detail.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: シミュレーションで遅延・ロストに変わった状態](screenshots/issue-45-lora-mesh-timeout.png)
+> 📷 未撮影（実機撮影待ち）: ノード詳細（InfoBubble に RSSI/SNR・電池・最終受信・ホップ数） （予定ファイル: `screenshots/issue-45-lora-mesh-node-detail.png`）
+
+> 📷 未撮影（実機撮影待ち）: シミュレーションで遅延・ロストに変わった状態 （予定ファイル: `screenshots/issue-45-lora-mesh-timeout.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/LoraMeshMapScreen.kt`
@@ -30,7 +32,7 @@
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/LoraMeshMapLogicTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。`:app:testDebugUnitTest`（LoRa ロジックの 26 ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機での描画・タップ操作・BLE/シリアル経由の実パケット受信は未確認です。また、本画面はカタログ（`CatalogScreen.kt`）への登録作業とは切り離して作成しています。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（実機の LoRa 受信カットは未撮影）。`:app:testDebugUnitTest`（LoRa ロジックの 26 ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機での描画・タップ操作・BLE/シリアル経由の実パケット受信は未確認です。本画面は `CatalogScreen` に登録済みです（デモ ID: `lora-mesh-map`）。
 :::
 
 :::warning

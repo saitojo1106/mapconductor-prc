@@ -161,7 +161,9 @@ void notifyJson(const EnvPacket &packet, double latitude, double longitude) {
       packet.humidityX100 / 100.0,
       static_cast<unsigned>(packet.co2Ppm),
       static_cast<unsigned>(packet.batteryPercent));
-  if (length <= 0) {
+  // snprintf の戻り値は「書きたい長さ」。バッファを超えたら切り詰められているので送らない。
+  if (length <= 0 || static_cast<size_t>(length) >= sizeof(buffer)) {
+    Serial.println("JSON payload overflow, skip notify");
     return;
   }
   envCharacteristic->setValue(
@@ -172,11 +174,15 @@ void notifyJson(const EnvPacket &packet, double latitude, double longitude) {
 
 void setup() {
   Serial.begin(115200);
+  // MH-Z19B の応答待ち（最大 500ms）の間に GPS が 9600bps で約 480 バイト届く。
+  // 既定の 256 バイトだと取りこぼすため、RX バッファを広げてから begin する。
+  Serial2.setRxBufferSize(1024);
   Serial1.begin(CO2_BAUD, SERIAL_8N1, 25, 26);
   Serial2.begin(GPS_BAUD, SERIAL_8N1, 16, 17);
   dht.begin();
 
   // ADC は 11dB 減衰で 0〜3.3V を測る。
+  pinMode(BATTERY_ADC_PIN, INPUT);
   analogSetPinAttenuation(BATTERY_ADC_PIN, ADC_11db);
 
   NimBLEDevice::init(BLE_DEVICE_NAME);
@@ -235,22 +241,20 @@ void loop() {
     return;
   }
 
-  bool hasFix = gps.location.isValid() && gps.location.age() < 5000;
+  bool gpsFix = gps.location.isValid() && gps.location.age() < 5000;
 #if USE_FALLBACK_FIX
-  hasFix = true;
-#endif
-  if (!hasFix) {
+  if (!gpsFix) {
+    Serial.println("GPS fix unavailable, using fallback coordinates");
+  }
+  const double latitude = gpsFix ? gps.location.lat() : FALLBACK_LATITUDE;
+  const double longitude = gpsFix ? gps.location.lng() : FALLBACK_LONGITUDE;
+#else
+  if (!gpsFix) {
     Serial.println("Waiting for GPS fix");
     return;
   }
-
-  double latitude = gps.location.isValid() ? gps.location.lat() : FALLBACK_LATITUDE;
-  double longitude = gps.location.isValid() ? gps.location.lng() : FALLBACK_LONGITUDE;
-#if USE_FALLBACK_FIX
-  if (!gps.location.isValid()) {
-    latitude = FALLBACK_LATITUDE;
-    longitude = FALLBACK_LONGITUDE;
-  }
+  const double latitude = gps.location.lat();
+  const double longitude = gps.location.lng();
 #endif
 
   EnvPacket packet = {};

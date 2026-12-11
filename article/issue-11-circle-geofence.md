@@ -15,8 +15,10 @@ MapConductor 1.3.1 の `Circle` / `CircleState` を使って、東京駅を中�
 - MapLibre と Open Mobile Maps で円がどう描かれるか、どこが同じでどこが違うか
 - 圏内外の色分けを `MarkerState.icon` の差し替えで行う方法
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須（エミュレータでは真っ白）。 -->
-![TODO: ジオフェンス画面全体（MapLibre、半径1,000m）](screenshots/issue-11-circle-geofence-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-circle-geofence.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![ジオフェンス画面全体（MapLibre、半径1,000m・エミュレータ撮影）](screenshots/demo-circle-geofence.png)
+
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/CircleGeofenceScreen.kt`
@@ -313,7 +315,7 @@ val outsideCount = GEOFENCE_SPOTS.size - insideSpots.size
 - **`id` は生成時に決まる。** `id` を省略すると初期の中心・半径などからハッシュで自動採番されます。後から半径を変えても id は変わりませんが、別インスタンスを作ると別 id になり得ます。更新を安定させるなら明示指定がおすすめです。
 - **`MarkerState.icon` は毎回新しいインスタンスを作らない。** `ColorDefaultIcon` は同一性でハッシュが変わるため、`remember` したインスタンスを使い回さないと、再コンポーズのたびに再描画が走ります。
 - **Open Mobile Maps のスクショは実機が必要。** OpenGL ES 3.2 の要件で、エミュレータでは地図が描画されません。
-- **この画面はこのブランチでは `CatalogScreen` / `MainActivity` に未配線です。** 他作業との競合を避けるためで、公開前の統合時にカタログへ登録してください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `circle-geofence`）。カタログ一覧から開けます。
 
 # ユニットテスト
 
@@ -349,9 +351,9 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk ./gradlew :app:assembleDebug
 - 編集していないファイル：`CatalogScreen.kt`、`MainActivity.kt`、`HelloMapScreen.kt`
 - 追加した依存：なし（既存の `core` / `compose` / `for-maplibre` / `for-openmobilemaps` と junit のみ）
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-11-circle-geofence-maplibre.png` — 画面全体（MapLibre、半径1,000m、圏内4件）
+- [x] `screenshots/demo-circle-geofence.png` — 画面全体（MapLibre、半径1,000m、圏内4件）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-11-circle-geofence-openmobilemaps.png` — 同一カメラ位置（Open Mobile Maps）
 - [ ] `screenshots/issue-11-circle-radius-500.png` — 半径500m。圏内が絞られ、マーカーがグレーに変わること
 - [ ] `screenshots/issue-11-circle-radius-2000.png` — 半径2,000m。上野だけが圏外に残ること

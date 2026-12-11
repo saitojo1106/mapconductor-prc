@@ -20,12 +20,16 @@
    - ウォッチドッグ、滑らかな追従、ack 返信
 3. **計算ロジックのユニットテスト**（`StackChanNavLogicTest.kt`、22 件）
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須。 -->
-![TODO: 画面全体（MapLibre、東京駅→東京タワーのナビ）](screenshots/issue-42-stackchan-nav-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-stackchan-nav.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![画面全体（MapLibre、東京駅→東京タワーのナビ・エミュレータ撮影）](screenshots/demo-stackchan-nav.png)
 
-![TODO: Open Mobile Maps に切り替えた状態（カメラ引き継ぎ後）](screenshots/issue-42-stackchan-nav-omm.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: 送信ログと仮想ｽﾀｯｸﾁｬﾝの Pan 表示（右いっぱいクランプ）](screenshots/issue-42-stackchan-nav-clamp.png)
+[▶ 動作動画（MP4）](screenshots/demo-stackchan-nav.mp4)
+
+> 📷 未撮影（実機撮影待ち）: Open Mobile Maps に切り替えた状態（カメラ引き継ぎ後） （予定ファイル: `screenshots/issue-42-stackchan-nav-omm.png`）
+
+> 📷 未撮影（実機撮影待ち）: 送信ログと仮想ｽﾀｯｸﾁｬﾝの Pan 表示（右いっぱいクランプ） （予定ファイル: `screenshots/issue-42-stackchan-nav-clamp.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/StackChanNavScreen.kt`
@@ -62,7 +66,7 @@ M5Stack スケッチ: `firmware/stackchan_nav_companion/stackchan_nav_companion.
 [Android] RX ログ表示（双方向）
 ```
 
-「双方向」は、Android → M5Stack のナビ指令だけでなく、M5Stack が実際に動いた角度を ack で返し、Android 側に表示する形にしています。
+「双方向」は、Android → M5Stack のナビ指令だけでなく、M5Stack がクランプ後に受理した目標角度を ack で返し、Android 側に表示する形にしています（サーボは 2.5°/20ms で追従するため、受信直後の実角度ではなく指令値を返します）。
 
 # 方位角・距離・相対角の計算
 
@@ -281,13 +285,15 @@ LaunchedEffect(useOpenMobileMaps) {
 受信部の要点だけ抜き出すと次のとおりです。
 
 ```cpp
-void handleLine(const String& line) {
+void handleLine(const char *line) {
   JsonDocument doc;
   if (deserializeJson(doc, line)) { sendError("invalid_json"); return; }
   if (strcmp(doc["type"] | "", "nav") != 0) { sendError("unknown_type"); return; }
 
-  const float pan  = doc["servo"]["pan"]  | 0.0f;
-  const float tilt = doc["servo"]["tilt"] | 0.0f;
+  const JsonVariantConst servo = doc["servo"];
+  if (servo.isNull()) { sendError("missing_servo"); return; }
+  const float pan  = servo["pan"]  | 0.0f;
+  const float tilt = servo["tilt"] | 0.0f;
 
   targetPan  = clampf(pan,  PAN_MIN_DEGREES,  PAN_MAX_DEGREES);   // ±90
   targetTilt = clampf(tilt, TILT_MIN_DEGREES, TILT_MAX_DEGREES);  // 0..45
@@ -297,6 +303,8 @@ void handleLine(const String& line) {
   sendAck(lastSeq);
 }
 ```
+
+受信バッファは `String` 連結ではなく固定長の `char rxLine[]` に積み、`MAX_LINE_LENGTH` を超えた行は行末まで読み捨てて `line_too_long` を 1 回だけ返します。1 バイトごとにエラーを返すとシリアルが詰まるためです。
 
 サーボは 20ms ごとに最大 2.5° ずつ目標へ近づけます。いきなり `write()` するとギアに負荷がかかるのと、首が飛ぶように見えるためです。
 
@@ -357,7 +365,7 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 - **距離→Tilt の向きは機体依存。** 見下ろしを正にするか負にするかはサーボの取り付け次第です。`TILT_SERVO_DIRECTION` を -1 にすれば反転できます。
 - **JSON は 1 行で送る。** 改行区切りにしているので、pretty print したまま送ると M5Stack 側で行が分割されます。
 - **`org.json` は JVM テストでスタブ。** ack のパースを `org.json` に頼らず正規表現にしたのは、ユニットテストで同じコードを検証するためです。
-- **`CatalogScreen.kt` は触らない制約。** この画面はカタログ未登録です。一覧への追加はカタログ側の変更で行います。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `stackchan-nav`）。カタログ一覧から開けます。
 
 # 実機で確かめること（未計測）
 
@@ -368,11 +376,11 @@ ANDROID_HOME=/Users/saitoujou/Library/Android/sdk \
 | 通信 | USB シリアルで安定するか。BLE-UART ブリッジにしたときの遅延と取りこぼし |
 | 電源 | サーボ 2 個を同時に動かしたときの電圧降下。M5Stack がリセットしないか |
 | ウォッチドッグ | アプリを閉じて 5 秒後に正面へ戻るか |
-| ack | Android 側の RX ログに実際の角度が返るか |
+| ack | Android 側の RX ログに、クランプ後の目標角度が返るか |
 
-# スクショ差し込みリスト（TODO）
+# スクショ差し込みリスト
 
-- [ ] `screenshots/issue-42-stackchan-nav-maplibre.png` — 東京駅→東京タワーのナビ（MapLibre）
+- [x] `screenshots/demo-stackchan-nav.png` — 東京駅→東京タワーのナビ（MapLibre）（エミュレータ撮影済み）
 - [ ] `screenshots/issue-42-stackchan-nav-omm.png` — 同一カメラの Open Mobile Maps
 - [ ] `screenshots/issue-42-stackchan-nav-clamp.png` — 相対角 120° で Pan が +90° にクランプされた状態
 - [ ] `screenshots/issue-42-stackchan-nav-sent.png` — 送信（モック）後の TX / RX ログ

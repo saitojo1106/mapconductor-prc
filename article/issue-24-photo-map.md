@@ -15,12 +15,14 @@
 
 この記事では、純粋関数に切り出した DMS パーサーとタイムライン並び替え（ユニットテスト付き）に、端末写真の Exif 読み込み、カラーサムネイル風マーカー、写真詳細カード、撮影順の移動線を載せたフォトマップ画面 `PhotoMapScreen.kt` を作ります。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替える -->
-![TODO: フォトマップ初期表示（東京駅・浅草・お台場・渋谷のサムネイルと移動線）](screenshots/issue-24-photo-map-initial.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-photo-map.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![フォトマップ初期表示（東京駅・浅草・お台場・渋谷のサムネイルと移動線・エミュレータ撮影）](screenshots/demo-photo-map.png)
 
-![TODO: 写真カード吹き出し（サムネイル・撮影日時・十進座標とDMS併記）](screenshots/issue-24-photo-map-card.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: 端末の写真を選んで読み込んだ状態](screenshots/issue-24-photo-map-device-photos.png)
+> 📷 未撮影（実機撮影待ち）: 写真カード吹き出し（サムネイル・撮影日時・十進座標とDMS併記） （予定ファイル: `screenshots/issue-24-photo-map-card.png`）
+
+> 📷 未撮影（実機撮影待ち）: 端末の写真を選んで読み込んだ状態 （予定ファイル: `screenshots/issue-24-photo-map-device-photos.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/PhotoMapScreen.kt`
@@ -42,7 +44,7 @@
 | 端末写真の読み込み | `ActivityResultContracts.GetMultipleContents` の写真ピッカーで選択した写真から Exif GPS を読み、GPS 無しは除外して件数を通知 |
 | プロバイダ切替 | MapLibre ↔ Open Mobile Maps。切替時にカメラ位置を引き継ぎ |
 
-`CatalogScreen.kt` は他 Issue とコンフリクトしやすいため、この画面はカタログへは接続していません。動作確認時は `PhotoMapScreen()` を一時的にエントリへ追加するか、個別に起動してください。
+この画面は `CatalogScreen` に登録済みです（デモ ID: `photo-map`）。カタログ一覧から開けます。
 
 ## サンプル写真
 

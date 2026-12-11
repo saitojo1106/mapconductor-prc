@@ -15,10 +15,12 @@
 
 本記事では MapConductor 1.3.1 の `PolylineState` / `PolygonState` / `MarkerState` と、自前の球面計算を組み合わせて、1画面の計測ツール `MeasureToolScreen.kt` を作った記録をまとめます。計算部分は Composable から切り離した純粋関数にして、JVM のユニットテストで検証しています。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。Open Mobile Maps は OpenGL ES 3.2 対応の実機必須です。 -->
-![TODO: 距離計測モード（皇居外周プリセットを読み込み、区間距離を表示）](screenshots/issue-22-measure-tool-distance.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-measure-tool.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![距離計測モードの初期表示（エミュレータ撮影）](screenshots/demo-measure-tool.png)
 
-![TODO: 面積計測モード（球面面積・ha・東京ドーム換算・外周長）](screenshots/issue-22-measure-tool-area.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
+
+> 📷 未撮影（実機撮影待ち）: 面積計測モード（球面面積・ha・東京ドーム換算・外周長） （予定ファイル: `screenshots/issue-22-measure-tool-area.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/MeasureToolScreen.kt`
@@ -26,7 +28,7 @@
 テスト: `app/src/test/java/com/example/mapconductorprc/demos/MeasureToolLogicTest.kt`
 
 :::note info
-この記事のスクリーンショットは TODO プレースホルダです。`:app:testDebugUnitTest`（計測ロジックの10ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機でのタップ操作・Open Mobile Maps 側の描画は未確認です。
+代表スクリーンショットはヘッドレスエミュレータで撮影済みです（面積計測と OMM の実機カットは未撮影）。`:app:testDebugUnitTest`（計測ロジックの10ケースを含む）と `:app:assembleDebug` の成功は確認していますが、実機でのタップ操作・Open Mobile Maps 側の描画は未確認です。
 :::
 
 # できあがったもの

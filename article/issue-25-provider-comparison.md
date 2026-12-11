@@ -15,12 +15,14 @@ MapConductor 1.3.1 は、同じ `MapViewState` / `MarkerState` / `PolygonState` 
 
 この記事では、MapConductor 1.3.1 / MapLibre 13.4.1 / Open Mobile Maps 4.0.0 を同じプロジェクトに同居させ、**Gradle キャッシュ上の AAR と AAR 内 `jni/*.so` を byte 単位で実測**しました。その結果を表示する比較ダッシュボード `ProviderComparisonScreen.kt` と、比較ロジックのユニットテストも作りました。
 
-<!-- TODO: 実機で撮影して screenshots/ へ置き、URL を差し替えてください。 -->
-![TODO: MapLibre 側の比較ダッシュボード（上部プレビュー＋実測カード）](screenshots/issue-25-provider-comparison-maplibre.png)
+<!-- スクリーンショット: 代表カットは screenshots/demo-provider-comparison.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![MapLibre 側の比較ダッシュボード（上部プレビュー＋実測カード・エミュレータ撮影）](screenshots/demo-provider-comparison.png)
 
-![TODO: Open Mobile Maps 側の比較ダッシュボード](screenshots/issue-25-provider-comparison-omm.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![TODO: Capability マトリクスの「差分のみ」表示](screenshots/issue-25-provider-comparison-capability.png)
+> 📷 未撮影（実機撮影待ち）: Open Mobile Maps 側の比較ダッシュボード （予定ファイル: `screenshots/issue-25-provider-comparison-omm.png`）
+
+> 📷 未撮影（実機撮影待ち）: Capability マトリクスの「差分のみ」表示 （予定ファイル: `screenshots/issue-25-provider-comparison-capability.png`）
 
 完成コード: https://github.com/saitojo1106/mapconductor-prc
 画面本体: `app/src/main/java/com/example/mapconductorprc/demos/ProviderComparisonScreen.kt`
@@ -329,7 +331,7 @@ adb shell am force-stop com.example.mapconductorprc
 `ProviderComparisonScreen.kt` は、上部にプロバイダ切替付きの地図プレビュー、下部にスクロール可能な比較カードを置いています。
 
 :::note warn
-`CatalogScreen.kt` / `MainActivity.kt` / `HelloMapScreen.kt` は他 Issue とコンフリクトしやすいため、この画面はカタログへ接続していません。動作確認時は `ProviderComparisonScreen()` を一時的にエントリへ追加するか、`@Preview` から開いてください。
+この画面は `CatalogScreen` に登録済みです（デモ ID: `provider-comparison`）。カタログ一覧から開けます。
 :::
 
 ```text

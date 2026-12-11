@@ -17,8 +17,7 @@ MapConductor 1.3.1 の BOM には GeoJSON 専用のモジュール `com.mapcondu
 - `GeoJSONLayerState.processClick()` によるタップ判定とプロパティ表示
 - MapLibre ↔ Open Mobile Maps の切り替え＋カメラ引き継ぎ
 
-<!-- TODO: サンプル画面はこのブランチでは MainActivity に配線していません（他作業との競合回避のため）。
-     記事公開前に配線してスクショを取り、差し込み用 URL に置き換えてください。 -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-geojson.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
 
 # 結論：使った API 一覧
 
@@ -286,17 +285,18 @@ LaunchedEffect(useOpenMobileMaps) {
 
 切り替え時のカメラ引き継ぎは既存画面のコピーで、ここでも変えていません。
 
-# スクショ（差し込み予定）
+# スクショ
 
-<!-- TODO: 配線後に実機で撮影し、このブランチの screenshots/ へ置いてから URL を raw.githubusercontent.com 形式に差し替える -->
+<!-- スクリーンショット: 代表カットは screenshots/demo-geojson.png（ヘッドレスエミュレータ）。Open Mobile Maps と未撮影カットは実機撮影待ち。 -->
+![GeoJSON レイヤー全体（MapLibre・エミュレータ撮影）](screenshots/demo-geojson.png)
 
-![GeoJSON レイヤー全体（MapLibre）](screenshots/issue5-geojson-maplibre.png)
+> このスクリーンショットはヘッドレスエミュレータ（MapLibre）で撮影しました。Open Mobile Maps 版と未撮影カットは OpenGL ES 3.2 対応の実機で撮影してください。
 
-![GeoJSON レイヤー全体（Open Mobile Maps）](screenshots/issue5-geojson-openmobilemaps.png)
+> 📷 未撮影（実機撮影待ち）: GeoJSON レイヤー全体（Open Mobile Maps） （予定ファイル: `screenshots/issue5-geojson-openmobilemaps.png`）
 
-![駅（Point）をタップしてフィーチャー情報を表示](screenshots/issue5-geojson-selected-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 駅（Point）をタップしてフィーチャー情報を表示 （予定ファイル: `screenshots/issue5-geojson-selected-maplibre.png`）
 
-![点 / 線 / 面を切り替えた状態](screenshots/issue5-geojson-filtered-maplibre.png)
+> 📷 未撮影（実機撮影待ち）: 点 / 線 / 面を切り替えた状態 （予定ファイル: `screenshots/issue5-geojson-filtered-maplibre.png`）
 
 :::note info
 Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応端末（実機）で撮る必要があります。Mac のエミュレータでは地図も真っ白になりますが、GeoJSON のタップ判定だけは動いてしまうので、表示の確認は実機で行ってください。
@@ -311,7 +311,7 @@ Open Mobile Maps のスクショは、前記事のとおり OpenGL ES 3.2 対応
 - **レイヤーはラスタタイル描画です。** ネイティブのベクタレイヤーのようにフィーチャークエリはできません。また、タイル描画なので大量フィーチャーでも軽い反面、スタイルや `features` を変えるたびにタイル URL のキャッシュバスターが回ります。スライダーをドラッグし続けるとその都度再描画される点は、実機スクショで滲み方と併せて確認したいところです。
 - **大きなデータでは `parseStream()`＋`GeoJSONFeature` 一択です。** 読み込みは `Dispatchers.IO` で行い、静的な一覧は `features` 引数に渡します。`GeoJSONFeatureState` をフィーチャーごとに作るリアクティブ版は「個別に更新したい少量のフィーチャー」向けです。
 - **GeoJSON Text Sequences もサポートされています。** RFC 8142 のレコード区切りで流れてくるデータは `GeoJSONSeqParser.parse(file)` / `streamParse` が使えます。今回は対象外でしたが、ストリーミングで受け取るデータにはこちらが合います。
-- **このサンプル画面は `MainActivity` に未配線です。** 他作業との競合を避けるためブランチでは画面ファイルだけを追加しています。公開前の統合時に表示できるようにしてください。
+- **この画面は `CatalogScreen` に登録済みです**（デモ ID: `geojson`）。カタログ一覧から開けます。
 
 # プロバイダ間で見比べるポイント
 
